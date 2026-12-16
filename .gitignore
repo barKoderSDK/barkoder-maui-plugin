@@ -492,3 +492,18 @@ $RECYCLE.BIN/
 
 # FrameworkProxy xcuserdata
 FrameworkProxy/BarkoderFrameworkProxy/BarkoderFrameworkProxy.xcodeproj/xcuserdata
+
+# Barkoder licence state the SDK writes into the working folder at run time
+.license
+.keyHash
+.scansCount
+.firstTimeScansCountSent
+
+# Local licence key for the samples (see windows-maui/BKDSampleMAUI/BKDSampleMAUI.csproj)
+license.key
+
+# Local tools and one-off scripts with machine-specific paths
+nuget.exe
+/build_check*.ps1
+/build_sample.ps1
+/fix_*.ps1
