@@ -69,6 +69,9 @@ import _SwiftConcurrencyShims
   @objc public var barcodeThumbnailOnResult: Swift.Bool
   @objc public var thresholdBetweenDuplicatesScans: Swift.Int
   @objc public var showDuplicatesLocations: Swift.Bool
+  @objc public var resultConfirmationCount: Swift.Int
+  @objc public var resultConfirmationTimeoutMs: Swift.Int
+  @objc public var resultConfirmationMinDurationMs: Swift.Int
   @objc open func setRegionOfInterest(_ value: CoreFoundation.CGRect) throws
   @objc open func getRegionOfInterest() -> CoreFoundation.CGRect
   @objc convenience public init(licenseKey: Swift.String, licenseCheckHandler: @escaping (Barkoder.LicenseCheckResult) -> Swift.Void)
@@ -164,6 +167,7 @@ extension UIKit.UIImage {
   @available(macCatalyst, unavailable, message: "Flash is not supported on Mac Catalyst")
   @objc @_Concurrency.MainActor @preconcurrency public func isFlashAvailable(_ completion: @escaping (_ flashAvailable: Swift.Bool) -> Swift.Void)
   @objc @_Concurrency.MainActor @preconcurrency public func setDynamicExposure(_ intensity: Swift.Int)
+  @objc @_Concurrency.MainActor @preconcurrency public func setExposureCompensationSequence(_ values: [Swift.Float])
   @objc @_Concurrency.MainActor @preconcurrency public func setCentricFocusAndExposure(_ enabled: Swift.Bool)
   @objc @_Concurrency.MainActor @preconcurrency public func setVideoStabilization(_ enabled: Swift.Bool)
   @objc @_Concurrency.MainActor @preconcurrency public func captureImage()

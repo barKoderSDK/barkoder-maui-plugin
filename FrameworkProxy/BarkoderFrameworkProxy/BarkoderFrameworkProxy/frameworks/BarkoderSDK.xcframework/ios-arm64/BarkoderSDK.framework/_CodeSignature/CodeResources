@@ -6,7 +6,7 @@
 	<dict>
 		<key>Headers/BarkoderSDK-Swift.h</key>
 		<data>
-		0IKEe3isrish4y2A75HhpC2ZFdI=
+		qsLXjB+3oew7HocnCBzhEAML4ng=
 		</data>
 		<key>Headers/BarkoderSDK.h</key>
 		<data>
@@ -14,27 +14,23 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		A3VW04RBiHQidfpXtctBYSZmat8=
-		</data>
-		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.abi.json</key>
-		<data>
-		1WR3DiPd1akFfojC3mKMINsaHSQ=
+		hWbYct8NDbBChccs1ca0dzAAq34=
 		</data>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<data>
-		XQrtsWN28so606/N03OszMV7xm0=
+		/yWhoD8Fe/zIUKw7unSwmTPyh1o=
 		</data>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<data>
-		PZG0r09FtNO83qCgat08wQKDfbo=
+		Vr3glzMt6hKPGG0LH+CM7sHKKn4=
 		</data>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<data>
-		XQrtsWN28so606/N03OszMV7xm0=
+		/yWhoD8Fe/zIUKw7unSwmTPyh1o=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
-		D7mmyxj+ObkR8t/CyhGqbs7q42M=
+		+s7RhMkHXRwuydOeiNQhWzK8K6E=
 		</data>
 		<key>beep.wav</key>
 		<data>
@@ -42,7 +38,7 @@
 		</data>
 		<key>templates.json</key>
 		<data>
-		mPbd7niqDdp3lVCcjjqzrZxqfFw=
+		RYc605qzXe4YcxRGTfrmTdDJrxg=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -51,7 +47,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			2IzGadr8zIolQLxN3KtKsv1Bfvb6VSBBKKrN8+sdVFg=
+			JmJm5j/85QTVfbZ7tB9gwdM96AwXz8kvmrHhCI+lFTA=
 			</data>
 		</dict>
 		<key>Headers/BarkoderSDK.h</key>
@@ -61,39 +57,32 @@
 			Q9aLPNOQlEaMKAylU+CsChpFInjq0nx6sj5pgi7eHdI=
 			</data>
 		</dict>
-		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.abi.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			bOeo26nFFS5KpSSZCXBZ1eT32O6J/TlRsUX8K2UVSA0=
-			</data>
-		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+3ZyVzaSbuu8LrQ4FwzS4kf02ezft58yE2dbGe8bUxs=
+			Fo0Van3NJBs8wSV0hRcTX40pi7izKWVsP5ImYME9I3A=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			WQIheemN6+Xcxu6uKNw7a3ID2HLMhlDc/k9FvdOslTg=
+			ebgOdu0KqfMchL3u5CRuccvaEC0zRN2/A54yflk6EY4=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+3ZyVzaSbuu8LrQ4FwzS4kf02ezft58yE2dbGe8bUxs=
+			Fo0Van3NJBs8wSV0hRcTX40pi7izKWVsP5ImYME9I3A=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			xP58S42Fip4F21lye/EOUMfFhUz7nNNjQInM8OI9vAQ=
+			1Ohzb1/+wricqITCrSn3n565EGdCy3xZARvtIpYOLSQ=
 			</data>
 		</dict>
 		<key>beep.wav</key>
@@ -107,7 +96,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			W1G5GWohK1ZKNRRXQrYLB+qwCmJJh3z8IzFmnA8x18Y=
+			H5JOUvXgRqzB7rpEyAl+5AJGwaLw7B2AQXK9qjtNHSU=
 			</data>
 		</dict>
 	</dict>

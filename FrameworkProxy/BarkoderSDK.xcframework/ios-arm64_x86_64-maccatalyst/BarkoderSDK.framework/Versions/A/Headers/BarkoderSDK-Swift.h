@@ -556,6 +556,20 @@ SWIFT_CLASS("_TtC11BarkoderSDK14BarkoderConfig")
 /// note:
 /// Default value is true
 @property (nonatomic) BOOL showDuplicatesLocations;
+/// Retrieve/Sets how many times the same barcode must be detected within <code>resultConfirmationTimeoutMs</code> before it is returned
+/// note:
+/// Default value is 1 (result is returned on the first detection). Counts are reset when a new scanning session starts
+@property (nonatomic) NSInteger resultConfirmationCount;
+/// Retrieve/Sets the time window (in milliseconds) in which <code>resultConfirmationCount</code> detections of the same barcode must occur.
+/// A barcode that is not detected for longer than this starts its confirmation again
+/// note:
+/// Default value is 5000. Value of 0 or less disables the timeout
+@property (nonatomic) NSInteger resultConfirmationTimeoutMs;
+/// Retrieve/Sets the minimum time (in milliseconds) a barcode must stay in view, counted from its first detection, before it is returned.
+/// In AR mode the barcode is shown as not selected while it is being confirmed
+/// note:
+/// Default value is 0 (no minimum time)
+@property (nonatomic) NSInteger resultConfirmationMinDurationMs;
 /// Defines the Region of Interest (ROI) on the camera preview for barcode scanning, specifying an area where the application focuses on detecting barcodes
 - (BOOL)setRegionOfInterest:(CGRect)value error:(NSError * _Nullable * _Nullable)error;
 /// Retrieves the region of interest (ROI)
@@ -754,6 +768,10 @@ SWIFT_CLASS("_TtC11BarkoderSDK12BarkoderView")
 /// \param intensity A value between 0 and 10, where 0 disables dynamic exposure. Default value is 0
 ///
 - (void)setDynamicExposure:(NSInteger)intensity;
+/// Cycles through the supplied exposure compensation values.
+/// \param values Exposure compensation offsets, such as [-1, 0, 1]. An empty array stops cycling and resets compensation to zero.
+///
+- (void)setExposureCompensationSequence:(NSArray<NSNumber *> * _Nonnull)values;
 /// Configures the camera to use the center of the viewfinder for focus and exposure, enabling or disabling centric adjustments.
 /// \param enabled [true, false]. Default value is false.
 ///
@@ -1448,6 +1466,20 @@ SWIFT_CLASS("_TtC11BarkoderSDK14BarkoderConfig")
 /// note:
 /// Default value is true
 @property (nonatomic) BOOL showDuplicatesLocations;
+/// Retrieve/Sets how many times the same barcode must be detected within <code>resultConfirmationTimeoutMs</code> before it is returned
+/// note:
+/// Default value is 1 (result is returned on the first detection). Counts are reset when a new scanning session starts
+@property (nonatomic) NSInteger resultConfirmationCount;
+/// Retrieve/Sets the time window (in milliseconds) in which <code>resultConfirmationCount</code> detections of the same barcode must occur.
+/// A barcode that is not detected for longer than this starts its confirmation again
+/// note:
+/// Default value is 5000. Value of 0 or less disables the timeout
+@property (nonatomic) NSInteger resultConfirmationTimeoutMs;
+/// Retrieve/Sets the minimum time (in milliseconds) a barcode must stay in view, counted from its first detection, before it is returned.
+/// In AR mode the barcode is shown as not selected while it is being confirmed
+/// note:
+/// Default value is 0 (no minimum time)
+@property (nonatomic) NSInteger resultConfirmationMinDurationMs;
 /// Defines the Region of Interest (ROI) on the camera preview for barcode scanning, specifying an area where the application focuses on detecting barcodes
 - (BOOL)setRegionOfInterest:(CGRect)value error:(NSError * _Nullable * _Nullable)error;
 /// Retrieves the region of interest (ROI)
@@ -1646,6 +1678,10 @@ SWIFT_CLASS("_TtC11BarkoderSDK12BarkoderView")
 /// \param intensity A value between 0 and 10, where 0 disables dynamic exposure. Default value is 0
 ///
 - (void)setDynamicExposure:(NSInteger)intensity;
+/// Cycles through the supplied exposure compensation values.
+/// \param values Exposure compensation offsets, such as [-1, 0, 1]. An empty array stops cycling and resets compensation to zero.
+///
+- (void)setExposureCompensationSequence:(NSArray<NSNumber *> * _Nonnull)values;
 /// Configures the camera to use the center of the viewfinder for focus and exposure, enabling or disabling centric adjustments.
 /// \param enabled [true, false]. Default value is false.
 ///

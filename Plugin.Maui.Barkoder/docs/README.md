@@ -45,6 +45,22 @@ Our SDK requires camera permission to be granted in order to use scanning featur
 <key>NSCameraUsageDescription</key>
 <string>Camera permission</string>
 ```
+## 3. Register the plugin and your license key
+
+The license key belongs to your app, not to a scanner screen: give it once, at startup, in `MauiProgram.cs`. This also registers the `BarkoderView` handler, so you no longer add it yourself:
+
+```csharp
+using Plugin.Maui.Barkoder;
+
+builder
+    .UseMauiApp<App>()
+    .UseBarkoder("YOUR_LICENSE_KEY");
+```
+
+Replace `"YOUR_LICENSE_KEY"` with your license key from the barKoder Portal. Keep it in your app's configuration (build settings, a secrets file) and pass it here, so every `BarkoderView` starts with it.
+
+Avoid giving the key to each view, especially from a binding, a view model or settings loaded after the page appears: the view is then first set up without the key and again when it arrives, which makes the SDK check the license with the server on every scanner screen instead of once per call-home interval. `BarkoderView.LicenseKey` stays available for a view that needs a different license than the app.
+
 ## 4. Adding BarkoderView
 
 ***4.1.*** **Add Namespace Declaration**
@@ -62,11 +78,10 @@ Once you've added the namespace declaration, you can now use the controls provid
 ```csharp
 <barkoder:BarkoderView
     x:Name="BKDView"
-    barkoder:LicenseKey="YOUR_LICENSE_KEY"
     HeightRequest="200"/>
 ```
-    
-Replace `"YOUR_LICENSE_KEY"` with your actual license key provided by the plugin.
+
+The view uses the license key given to `UseBarkoder` (step 3).
 
 ***4.3.*** **Adding configuration**
 

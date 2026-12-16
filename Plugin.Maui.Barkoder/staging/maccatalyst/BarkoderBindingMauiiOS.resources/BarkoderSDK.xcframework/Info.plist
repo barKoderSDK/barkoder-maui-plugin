@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>BinaryPath</key>
-			<string>BarkoderSDK.framework/BarkoderSDK</string>
+			<string>BarkoderSDK.framework/Versions/A/BarkoderSDK</string>
 			<key>LibraryIdentifier</key>
 			<string>ios-arm64_x86_64-maccatalyst</string>
 			<key>LibraryPath</key>

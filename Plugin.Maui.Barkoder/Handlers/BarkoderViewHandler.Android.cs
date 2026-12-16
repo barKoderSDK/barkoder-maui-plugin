@@ -78,11 +78,28 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
         return BKDView?.CurrentZoomFactor ?? -1f;
     }
 
+    private string? _licenseKeyInUse;
+
     private static void MapLicenseKey(BarkoderViewHandler handler, BarkoderView view)
     {
-        if (handler.BKDView != null)
+        if (handler.BKDView == null)
+            return;
+        // The key the SDK is set up with (1092): the view's own, else the app's from UseBarkoder. With no key yet the
+        // view keeps the config it has, or gets the placeholder one older versions always made, so the other settings
+        // have a config to apply to until the key arrives. The same key mapped again does not set the SDK up again.
+        var licenseKey = view.EffectiveLicenseKey;
+        if (string.IsNullOrWhiteSpace(licenseKey))
         {
-            handler.BKDView.Config = new Com.Barkoder.BarkoderConfig(handler.BKDView.Context, view.LicenseKey, null);
+            if (handler.BKDView.Config != null)
+                return;
+            licenseKey = BarkoderView.LegacyPlaceholderKey;
+        }
+        if (licenseKey == handler._licenseKeyInUse && handler.BKDView.Config != null)
+            return;
+        handler._licenseKeyInUse = licenseKey;
+
+        {
+            handler.BKDView.Config = new Com.Barkoder.BarkoderConfig(handler.BKDView.Context, licenseKey, null);
 
 
             IDictionary<string, string> licenseInfo = Com.Barkoder.Barkoder.LicenseInfo;
@@ -2375,6 +2392,80 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
         {
             handler.BKDView.Config.ThresholdBetweenDuplicatesScans = thresholdBetweenDuplicatesScans;
         }
+    }
+
+    // Result confirmation (SDK 1.7.5). The property mappers run when the handler connects: a value the app set before
+    // that (XAML, constructor) goes to the SDK, otherwise the view takes the SDK's value.
+
+    private static void MapResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is not { } config)
+            return;
+        if (view.IsSet(BarkoderView.ResultConfirmationCountProperty))
+            config.ResultConfirmationCount = view.ResultConfirmationCount;
+        else
+            view.ResultConfirmationCount = config.ResultConfirmationCount;
+    }
+
+    private static void MapResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is not { } config)
+            return;
+        if (view.IsSet(BarkoderView.ResultConfirmationMinDurationMsProperty))
+            config.ResultConfirmationMinDurationMs = view.ResultConfirmationMinDurationMs;
+        else
+            view.ResultConfirmationMinDurationMs = config.ResultConfirmationMinDurationMs;
+    }
+
+    private static void MapResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is not { } config)
+            return;
+        if (view.IsSet(BarkoderView.ResultConfirmationTimeoutMsProperty))
+            config.ResultConfirmationTimeoutMs = view.ResultConfirmationTimeoutMs;
+        else
+            view.ResultConfirmationTimeoutMs = config.ResultConfirmationTimeoutMs;
+    }
+
+    private static void MapResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is not { } config)
+            return;
+        if (view.IsSet(BarkoderView.ResultConfirmationResetOnNewBarcodeMsProperty))
+            config.ResultConfirmationResetOnNewBarcodeMs = view.ResultConfirmationResetOnNewBarcodeMs;
+        else
+            view.ResultConfirmationResetOnNewBarcodeMs = config.ResultConfirmationResetOnNewBarcodeMs;
+    }
+
+    private static void MapSetResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
+            config.ResultConfirmationCount = value;
+    }
+
+    private static void MapSetResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
+            config.ResultConfirmationMinDurationMs = value;
+    }
+
+    private static void MapSetResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
+            config.ResultConfirmationTimeoutMs = value;
+    }
+
+    private static void MapSetResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
+            config.ResultConfirmationResetOnNewBarcodeMs = value;
+    }
+
+    private static void MapSetExposureCompensationSequence(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        // The SDK keeps the sequence and applies it when the camera session starts; an empty one turns it off.
+        if ((arg3 is float[] sequence) && (handler.BKDView != null))
+            handler.BKDView.SetExposureCompensationSequence(sequence);
     }
 
     private static void MapSetPowerSavingMode(BarkoderViewHandler handler, BarkoderView view, object? arg3)

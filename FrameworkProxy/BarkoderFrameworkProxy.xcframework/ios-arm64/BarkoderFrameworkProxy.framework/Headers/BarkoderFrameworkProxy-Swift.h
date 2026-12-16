@@ -332,6 +332,9 @@ SWIFT_CLASS_NAMED("BKDConfig")
 @property (nonatomic) BOOL imageResultEnabled;
 @property (nonatomic) BOOL locationInImageResultEnabled;
 @property (nonatomic) NSInteger thresholdBetweenDuplicatesScans;
+@property (nonatomic) NSInteger resultConfirmationCount;
+@property (nonatomic) NSInteger resultConfirmationTimeoutMs;
+@property (nonatomic) NSInteger resultConfirmationMinDurationMs;
 @property (nonatomic) NSInteger powerSavingMode;
 @property (nonatomic) NSInteger scanningIndicatorAnimationMode;
 @property (nonatomic, strong) DecoderConfig * _Nullable decoderConfig;
@@ -452,6 +455,9 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 - (void)setImageResultEnabledWithArg:(BOOL)arg;
 - (void)setLocationInImageResultEnabledWithArg:(BOOL)arg;
 - (void)setThresholdBetweenDuplicatesScansWithArg:(NSInteger)arg;
+- (void)setResultConfirmationCountWithArg:(NSInteger)arg;
+- (void)setResultConfirmationTimeoutMsWithArg:(NSInteger)arg;
+- (void)setResultConfirmationMinDurationMsWithArg:(NSInteger)arg;
 - (void)setPowerSavingModeWithArg:(NSInteger)arg;
 - (void)setLocationInPreviewEnabledWithArg:(BOOL)arg;
 - (void)setPinchToZoomEnabledWithArg:(BOOL)arg;
@@ -467,6 +473,9 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 - (NSString * _Nonnull)getARSelectedLocationLineColor SWIFT_WARN_UNUSED_RESULT;
 - (NSString * _Nonnull)getARNonSelectedLocationLineColor SWIFT_WARN_UNUSED_RESULT;
 - (float)getARHeaderHeight SWIFT_WARN_UNUSED_RESULT;
+- (NSInteger)getResultConfirmationCount SWIFT_WARN_UNUSED_RESULT;
+- (NSInteger)getResultConfirmationTimeoutMs SWIFT_WARN_UNUSED_RESULT;
+- (NSInteger)getResultConfirmationMinDurationMs SWIFT_WARN_UNUSED_RESULT;
 - (float)getARSelectedLocationWidth SWIFT_WARN_UNUSED_RESULT;
 - (float)getARNonSelectedLocationWidth SWIFT_WARN_UNUSED_RESULT;
 - (enum BarkoderARMode)getARMode SWIFT_WARN_UNUSED_RESULT;

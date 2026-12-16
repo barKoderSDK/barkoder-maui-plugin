@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/Info.plist</key>
 		<data>
-		aUt1o02WMpqvJlBKsEiIDufyw+c=
+		Q8YhTeR8RPNZ8gZebYp0XhuqWXo=
 		</data>
 		<key>Resources/beep.wav</key>
 		<data>
@@ -14,7 +14,7 @@
 		</data>
 		<key>Resources/templates.json</key>
 		<data>
-		mPbd7niqDdp3lVCcjjqzrZxqfFw=
+		RYc605qzXe4YcxRGTfrmTdDJrxg=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -23,7 +23,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			EZGuzFUlhnO9509wNdz1l9X2bWfeR6SVz/K1IItAKhg=
+			TQ1U2pWXcQgsFTc70u12ICv8HuPSwqLH6L4mvGTEKN8=
 			</data>
 		</dict>
 		<key>Headers/BarkoderSDK.h</key>
@@ -33,74 +33,60 @@
 			Q9aLPNOQlEaMKAylU+CsChpFInjq0nx6sj5pgi7eHdI=
 			</data>
 		</dict>
-		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.abi.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			gYqNSDlVabt0B5KDkHDkkuaDIN96pplJmELJsdVEiPE=
-			</data>
-		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			EL8UIEu4gSY8AhMlegHhh9JB5nVM+o1n3X3FO5d+NEg=
+			TJR4eTQoZYz0cGTi6923px33msGqaNZv6+KIrX8xfSQ=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hHtQXRS/0ApHj9Ai/qy1nfJDyBKqDAk6ivNJlS9x2/w=
+			KSjyG4JFmEymkX3Gn78j/YieA9hDHs1tw+uA+QWP730=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			EL8UIEu4gSY8AhMlegHhh9JB5nVM+o1n3X3FO5d+NEg=
-			</data>
-		</dict>
-		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.abi.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			gYqNSDlVabt0B5KDkHDkkuaDIN96pplJmELJsdVEiPE=
+			TJR4eTQoZYz0cGTi6923px33msGqaNZv6+KIrX8xfSQ=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			uhOE2mDObHhQ0ZDlROqYssO5deVkGufHGN+P4ldAQ1k=
+			B//AhXSgyVago+6od7U5jgYya0JOPD1HJxLX0pbm1Fo=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			QMzeQQHsQ5PyUfRIaqAObzSDPqXbokkS+vE0be1IEX0=
+			NsVP/skWhbfpenq0bNO3rIuYdDhJSc60YkfzgEBb0x0=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			uhOE2mDObHhQ0ZDlROqYssO5deVkGufHGN+P4ldAQ1k=
+			B//AhXSgyVago+6od7U5jgYya0JOPD1HJxLX0pbm1Fo=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			xP58S42Fip4F21lye/EOUMfFhUz7nNNjQInM8OI9vAQ=
+			1Ohzb1/+wricqITCrSn3n565EGdCy3xZARvtIpYOLSQ=
 			</data>
 		</dict>
 		<key>Resources/Info.plist</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			whVAmwy2Cpzo9KO5X0J/s5yR5jpRwRGETt/otn8Q2H0=
+			w1ZTCoXzS9AdAQLfdLgBtOXy449EHe6veCYEIofgRpA=
 			</data>
 		</dict>
 		<key>Resources/beep.wav</key>
@@ -114,7 +100,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			W1G5GWohK1ZKNRRXQrYLB+qwCmJJh3z8IzFmnA8x18Y=
+			H5JOUvXgRqzB7rpEyAl+5AJGwaLw7B2AQXK9qjtNHSU=
 			</data>
 		</dict>
 	</dict>

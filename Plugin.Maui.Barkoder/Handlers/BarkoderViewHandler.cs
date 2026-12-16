@@ -83,6 +83,10 @@ namespace Plugin.Maui.Barkoder.Controls
                 [nameof(BarkoderView.PowerSavingModeProperty)] = MapPowerSavingMode,
                 [nameof(BarkoderView.EnableCompositeProperty)] = MapEnableComposite,
                 [nameof(BarkoderView.RegionOfInterestProperty)] = MapRegionOfInterest,
+                [nameof(BarkoderView.ResultConfirmationCountProperty)] = MapResultConfirmationCount,
+                [nameof(BarkoderView.ResultConfirmationMinDurationMsProperty)] = MapResultConfirmationMinDurationMs,
+                [nameof(BarkoderView.ResultConfirmationTimeoutMsProperty)] = MapResultConfirmationTimeoutMs,
+                [nameof(BarkoderView.ResultConfirmationResetOnNewBarcodeMsProperty)] = MapResultConfirmationResetOnNewBarcodeMs,
 
             };
 
@@ -184,6 +188,11 @@ namespace Plugin.Maui.Barkoder.Controls
             [nameof(BarkoderView.SetBarcodeTypeLengthRangeRequested)] = MapSetBarcodeTypeLengthRange,
             [nameof(BarkoderView.ConfigureBarkoderRequested)] = MapConfigureBarkoder,
             [nameof(BarkoderView.SetCameraByIdRequested)] = MapSetCameraById,
+            [nameof(BarkoderView.SetResultConfirmationCountRequested)] = MapSetResultConfirmationCount,
+            [nameof(BarkoderView.SetResultConfirmationMinDurationMsRequested)] = MapSetResultConfirmationMinDurationMs,
+            [nameof(BarkoderView.SetResultConfirmationTimeoutMsRequested)] = MapSetResultConfirmationTimeoutMs,
+            [nameof(BarkoderView.SetResultConfirmationResetOnNewBarcodeMsRequested)] = MapSetResultConfirmationResetOnNewBarcodeMs,
+            [nameof(BarkoderView.SetExposureCompensationSequenceRequested)] = MapSetExposureCompensationSequence,
         };
     }
 }

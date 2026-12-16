@@ -6,11 +6,11 @@
 	<dict>
 		<key>Resources/Info.plist</key>
 		<data>
-		UyE8gqBngm36iQnyFoPpolbOhMg=
+		bZPilFiolYOQVRc8+X9dN6JddAk=
 		</data>
 		<key>Resources/default.metallib</key>
 		<data>
-		hDnI5TXgn26wl7aMGbMdO/ZI41Y=
+		3sEsaFz+RxQhTuhnFkB8hLLUnJY=
 		</data>
 		<key>Resources/mrz.traineddata</key>
 		<data>
@@ -26,11 +26,11 @@
 		</data>
 		<key>Resources/n2_384x256_int8.mlmodelc/coremldata.bin</key>
 		<data>
-		FAXb8yKT4c9TGF7oC16ur8Kk3lM=
+		9TSZV9KVwd+uQMgbEgBRTYqxPrg=
 		</data>
 		<key>Resources/n2_384x256_int8.mlmodelc/metadata.json</key>
 		<data>
-		JHSwn60SQLrV7ZlSjgxSvocWWS4=
+		NdCYRn4ZMZW/GcJ8YekiDqXK2cQ=
 		</data>
 		<key>Resources/n2_384x256_int8.mlmodelc/model.espresso.net</key>
 		<data>
@@ -58,7 +58,7 @@
 		</data>
 		<key>Resources/n2_512x384_int8.mlmodelc/coremldata.bin</key>
 		<data>
-		pUwmlDLvy6rxaW+ymPq6uon+JSo=
+		CJ430GzXm1g6zcXhed4Js3wm7D0=
 		</data>
 		<key>Resources/n2_512x384_int8.mlmodelc/metadata.json</key>
 		<data>
@@ -98,7 +98,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			fEBzMJzj59qfnFHtjxKIu51hBwjxt9b4IpDFKxpY11k=
+			J3UR5So0Er05qYMCrY8SCS8Z7X7/Lefsg0cb09en54s=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -112,14 +112,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			J/P2AsV8Ezj3IxwBNWG213EQ/jp2DgdKRpJGRmJB50g=
+			EdrKSttv/grMHiiy3V9pBsMQHainznAqEgZ/SV8SZfk=
 			</data>
 		</dict>
 		<key>Resources/default.metallib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			N0HjB57k/IGP1wAp+x4GMEufGQXUiUmNiF0b/3/LpiI=
+			ZwEDBI7pSU4yoCrRfnCmyFI6Pifat8JsKVMU4Ped6P0=
 			</data>
 		</dict>
 		<key>Resources/mrz.traineddata</key>
@@ -147,14 +147,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			oWsQBsjcokoW7YEo6xgY1i8Rq3woyIhvyfDs+Z4k5wU=
+			mPAHa89d8/UPSilh3QOe1m+ntq8OnfeP1LLQdPYTFvY=
 			</data>
 		</dict>
 		<key>Resources/n2_384x256_int8.mlmodelc/metadata.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			5aGvTOXsWyYuyGyS7XPZMRIMq3/pUyiNYVGCVk59ZpE=
+			CuZ1qhPUjfcMrPcq62R6Tt59e4xjg/czgjw8aAmiqZo=
 			</data>
 		</dict>
 		<key>Resources/n2_384x256_int8.mlmodelc/model.espresso.net</key>
@@ -203,7 +203,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			AGtETopJoQPiAm+OXPkJRbYizTvXTD8hwnPvXXmXL9M=
+			HzHDW5H7eAw7B2ZYlnaM5TD/jI/rldDWF7EHepZsgxA=
 			</data>
 		</dict>
 		<key>Resources/n2_512x384_int8.mlmodelc/metadata.json</key>

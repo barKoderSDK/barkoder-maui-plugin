@@ -78,6 +78,9 @@ import _SwiftConcurrencyShims
   @objc public func setImageResultEnabled(arg: Swift.Bool)
   @objc public func setLocationInImageResultEnabled(arg: Swift.Bool)
   @objc public func setThresholdBetweenDuplicatesScans(arg: Swift.Int)
+  @objc public func setResultConfirmationCount(arg: Swift.Int)
+  @objc public func setResultConfirmationTimeoutMs(arg: Swift.Int)
+  @objc public func setResultConfirmationMinDurationMs(arg: Swift.Int)
   @objc public func setPowerSavingMode(arg: Swift.Int)
   @objc public func setLocationInPreviewEnabled(arg: Swift.Bool)
   @objc public func setPinchToZoomEnabled(arg: Swift.Bool)
@@ -101,6 +104,9 @@ import _SwiftConcurrencyShims
   @objc public func getARSelectedLocationLineColor() -> Swift.String
   @objc public func getARNonSelectedLocationLineColor() -> Swift.String
   @objc public func getARHeaderHeight() -> Swift.Float
+  @objc public func getResultConfirmationCount() -> Swift.Int
+  @objc public func getResultConfirmationTimeoutMs() -> Swift.Int
+  @objc public func getResultConfirmationMinDurationMs() -> Swift.Int
   @objc public func getARSelectedLocationWidth() -> Swift.Float
   @objc public func getARNonSelectedLocationWidth() -> Swift.Float
   @objc public func getARMode() -> BarkoderSDK.BarkoderARMode
@@ -380,6 +386,18 @@ import _SwiftConcurrencyShims
     @objc set
   }
   @objc public var thresholdBetweenDuplicatesScans: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc public var resultConfirmationCount: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc public var resultConfirmationTimeoutMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc public var resultConfirmationMinDurationMs: Swift.Int {
     @objc get
     @objc set
   }

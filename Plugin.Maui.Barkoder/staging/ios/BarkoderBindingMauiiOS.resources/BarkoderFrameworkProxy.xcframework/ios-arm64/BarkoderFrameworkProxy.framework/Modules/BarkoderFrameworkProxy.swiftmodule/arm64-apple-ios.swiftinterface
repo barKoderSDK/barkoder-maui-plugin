@@ -222,6 +222,11 @@ import _SwiftConcurrencyShims
   @objc public func sadlImage(fromExtra extra: [Swift.AnyHashable : Any]) -> UIKit.UIImage?
   #endif
   @objc public func setCentricFocusAndExposure(arg: Swift.Bool)
+  @objc public func setExposureCompensationSequence(arg: [Foundation.NSNumber])
+  @objc public func setResultConfirmationCount(arg: Swift.Int)
+  @objc public func setResultConfirmationMinDurationMs(arg: Swift.Int)
+  @objc public func setResultConfirmationTimeoutMs(arg: Swift.Int)
+  @objc public func setResultConfirmationResetOnNewBarcodeMs(arg: Swift.Int)
   @objc public func setUPCEexpandToUPCA(arg: Swift.Bool)
   @objc public func setUPCE1expandToUPCA(arg: Swift.Bool)
   @objc public func setVideoStabilization(arg: Swift.Bool)
@@ -285,6 +290,18 @@ import _SwiftConcurrencyShims
     @objc get
   }
   @objc public var duplicatesDelayMs: Swift.Int {
+    @objc get
+  }
+  @objc public var resultConfirmationCount: Swift.Int {
+    @objc get
+  }
+  @objc public var resultConfirmationMinDurationMs: Swift.Int {
+    @objc get
+  }
+  @objc public var resultConfirmationTimeoutMs: Swift.Int {
+    @objc get
+  }
+  @objc public var resultConfirmationResetOnNewBarcodeMs: Swift.Int {
     @objc get
   }
   @objc public var isImageResultEnabled: Swift.Bool {

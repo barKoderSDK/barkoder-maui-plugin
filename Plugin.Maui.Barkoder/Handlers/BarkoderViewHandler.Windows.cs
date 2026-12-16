@@ -62,6 +62,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Microsoft.U
 {
     private WinBarkoderView? _winBarkoderView;
     private BarkoderConfig? _config;
+    private string? _licenseKeyInUse;
     private Microsoft.UI.Xaml.Controls.Image? _previewImage;
     private WriteableBitmap? _bitmap;
     private int _bitmapWidth;
@@ -254,9 +255,9 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Microsoft.U
 
     private void EnsureConfig(BarkoderView view)
     {
-        if (_config == null && !string.IsNullOrEmpty(view.LicenseKey))
+        if (_config == null && !string.IsNullOrEmpty(view.EffectiveLicenseKey))
         {
-            _config = new BarkoderConfig(view.LicenseKey);
+            _config = new BarkoderConfig(view.EffectiveLicenseKey);
             EnsureBarkoderView();
             _winBarkoderView!.Config = _config;
         }
@@ -266,9 +267,13 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Microsoft.U
 
     private static void MapLicenseKey(BarkoderViewHandler handler, BarkoderView view)
     {
-        if (!string.IsNullOrEmpty(view.LicenseKey))
+        // the effective key (1092): the view's own, else the app's from UseBarkoder; an empty one is skipped, and the
+        // same key mapped again does not set the SDK up again
+        var licenseKey = view.EffectiveLicenseKey;
+        if (!string.IsNullOrEmpty(licenseKey) && !(licenseKey == handler._licenseKeyInUse && handler._config != null))
         {
-            handler._config = new BarkoderConfig(view.LicenseKey);
+            handler._licenseKeyInUse = licenseKey;
+            handler._config = new BarkoderConfig(licenseKey);
             handler.EnsureBarkoderView();
             handler._winBarkoderView!.Config = handler._config;
 
@@ -1738,6 +1743,17 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Microsoft.U
     {
         // Not supported on Windows
     }
+
+    // Result confirmation and the exposure compensation sequence: not in the Windows SDK yet.
+    private static void MapResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view) { }
+    private static void MapResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view) { }
+    private static void MapResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view) { }
+    private static void MapResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view) { }
+    private static void MapSetResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view, object? arg3) { }
+    private static void MapSetResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view, object? arg3) { }
+    private static void MapSetResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3) { }
+    private static void MapSetResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view, object? arg3) { }
+    private static void MapSetExposureCompensationSequence(BarkoderViewHandler handler, BarkoderView view, object? arg3) { }
 
     private static void MapSetScanningIndicatorAlwaysVisibleEnabled(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {

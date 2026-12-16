@@ -536,6 +536,11 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 - (void)setDynamicExposureWithArg:(NSInteger)arg;
 - (UIImage * _Nullable)sadlImageFromExtra:(NSDictionary * _Nonnull)extra SWIFT_WARN_UNUSED_RESULT;
 - (void)setCentricFocusAndExposureWithArg:(BOOL)arg;
+- (void)setExposureCompensationSequenceWithArg:(NSArray<NSNumber *> * _Nonnull)arg;
+- (void)setResultConfirmationCountWithArg:(NSInteger)arg;
+- (void)setResultConfirmationMinDurationMsWithArg:(NSInteger)arg;
+- (void)setResultConfirmationTimeoutMsWithArg:(NSInteger)arg;
+- (void)setResultConfirmationResetOnNewBarcodeMsWithArg:(NSInteger)arg;
 - (void)setUPCEexpandToUPCAWithArg:(BOOL)arg;
 - (void)setUPCE1expandToUPCAWithArg:(BOOL)arg;
 - (void)setVideoStabilizationWithArg:(BOOL)arg;
@@ -575,6 +580,10 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 @property (nonatomic, readonly) NSInteger multicodeCachingDuration;
 @property (nonatomic, readonly) NSInteger maximumResultsCount;
 @property (nonatomic, readonly) NSInteger duplicatesDelayMs;
+@property (nonatomic, readonly) NSInteger resultConfirmationCount;
+@property (nonatomic, readonly) NSInteger resultConfirmationMinDurationMs;
+@property (nonatomic, readonly) NSInteger resultConfirmationTimeoutMs;
+@property (nonatomic, readonly) NSInteger resultConfirmationResetOnNewBarcodeMs;
 @property (nonatomic, readonly) BOOL isImageResultEnabled;
 @property (nonatomic, readonly) BOOL isCloseSessionOnResultEnabled;
 @property (nonatomic, readonly) BOOL isLocationInImageResultEnabled;

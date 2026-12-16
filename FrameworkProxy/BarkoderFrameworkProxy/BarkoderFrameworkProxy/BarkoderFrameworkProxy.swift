@@ -40,7 +40,7 @@ public class BarkoderProxy: NSObject {
                 config.setEnabledDecodersCallback { symbologies in
                     // Timer after X second because of conflicting with directly changing enabled decoders
                     Timer.scheduledTimer(withTimeInterval: 0.3, repeats: false) { _ in
-                        self.barkoderView.config?.decoderConfig?.setEnabledDecoders(symbologies.compactMap { Int32($0) })
+                        self.barkoderView.config?.decoderConfig?.setEnabledDecoders(symbologies.map { NSNumber(value: Int32($0)) })
                     }
                 }
                 
@@ -953,7 +953,33 @@ public class BarkoderProxy: NSObject {
     public func setCentricFocusAndExposure(arg: Bool) {
         barkoderView.setCentricFocusAndExposure(arg);
     }
-    
+
+    // Exposure compensation values in EV, used in turn while scanning; empty turns it off.
+    @objc
+    public func setExposureCompensationSequence(arg: [NSNumber]) {
+        barkoderView.setExposureCompensationSequence(arg.map { $0.floatValue })
+    }
+
+    @objc
+    public func setResultConfirmationCount(arg: Int) {
+        barkoderView.config?.resultConfirmationCount = arg
+    }
+
+    @objc
+    public func setResultConfirmationMinDurationMs(arg: Int) {
+        barkoderView.config?.resultConfirmationMinDurationMs = arg
+    }
+
+    @objc
+    public func setResultConfirmationTimeoutMs(arg: Int) {
+        barkoderView.config?.resultConfirmationTimeoutMs = arg
+    }
+
+    @objc
+    public func setResultConfirmationResetOnNewBarcodeMs(arg: Int) {
+        barkoderView.config?.resultConfirmationResetOnNewBarcodeMs = arg
+    }
+
     @objc
     public func setUPCEexpandToUPCA(arg: Bool) {
         barkoderView.config?.decoderConfig?.upcE.expandToUPCA = arg;
@@ -1152,6 +1178,26 @@ public class BarkoderProxy: NSObject {
     @objc
     public var duplicatesDelayMs: Int {
         return Int(barkoderView.config?.decoderConfig?.duplicatesDelayMs ?? 0)
+    }
+
+    @objc
+    public var resultConfirmationCount: Int {
+        return barkoderView.config?.resultConfirmationCount ?? 0
+    }
+
+    @objc
+    public var resultConfirmationMinDurationMs: Int {
+        return barkoderView.config?.resultConfirmationMinDurationMs ?? 0
+    }
+
+    @objc
+    public var resultConfirmationTimeoutMs: Int {
+        return barkoderView.config?.resultConfirmationTimeoutMs ?? 0
+    }
+
+    @objc
+    public var resultConfirmationResetOnNewBarcodeMs: Int {
+        return barkoderView.config?.resultConfirmationResetOnNewBarcodeMs ?? 0
     }
     
     @objc

@@ -4833,6 +4833,155 @@
           },
           {
             "kind": "Function",
+            "name": "setExposureCompensationSequence",
+            "printedName": "setExposureCompensationSequence(arg:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[Foundation.NSNumber]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)setExposureCompensationSequenceWithArg:",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C31setExposureCompensationSequence3argySaySo8NSNumberCG_tF",
+            "moduleName": "BarkoderFrameworkProxy",
+            "objc_name": "setExposureCompensationSequenceWithArg:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setResultConfirmationCount",
+            "printedName": "setResultConfirmationCount(arg:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)setResultConfirmationCountWithArg:",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C26setResultConfirmationCount3argySi_tF",
+            "moduleName": "BarkoderFrameworkProxy",
+            "objc_name": "setResultConfirmationCountWithArg:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setResultConfirmationMinDurationMs",
+            "printedName": "setResultConfirmationMinDurationMs(arg:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)setResultConfirmationMinDurationMsWithArg:",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C34setResultConfirmationMinDurationMs3argySi_tF",
+            "moduleName": "BarkoderFrameworkProxy",
+            "objc_name": "setResultConfirmationMinDurationMsWithArg:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setResultConfirmationTimeoutMs",
+            "printedName": "setResultConfirmationTimeoutMs(arg:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)setResultConfirmationTimeoutMsWithArg:",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C30setResultConfirmationTimeoutMs3argySi_tF",
+            "moduleName": "BarkoderFrameworkProxy",
+            "objc_name": "setResultConfirmationTimeoutMsWithArg:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setResultConfirmationResetOnNewBarcodeMs",
+            "printedName": "setResultConfirmationResetOnNewBarcodeMs(arg:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)setResultConfirmationResetOnNewBarcodeMsWithArg:",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C40setResultConfirmationResetOnNewBarcodeMs3argySi_tF",
+            "moduleName": "BarkoderFrameworkProxy",
+            "objc_name": "setResultConfirmationResetOnNewBarcodeMsWithArg:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "setUPCEexpandToUPCA",
             "printedName": "setUPCEexpandToUPCA(arg:)",
             "children": [
@@ -6132,6 +6281,182 @@
                 "declKind": "Accessor",
                 "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)duplicatesDelayMs",
                 "mangledName": "$s22BarkoderFrameworkProxy0aC0C17duplicatesDelayMsSivg",
+                "moduleName": "BarkoderFrameworkProxy",
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "resultConfirmationCount",
+            "printedName": "resultConfirmationCount",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(py)resultConfirmationCount",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C23resultConfirmationCountSivp",
+            "moduleName": "BarkoderFrameworkProxy",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)resultConfirmationCount",
+                "mangledName": "$s22BarkoderFrameworkProxy0aC0C23resultConfirmationCountSivg",
+                "moduleName": "BarkoderFrameworkProxy",
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "resultConfirmationMinDurationMs",
+            "printedName": "resultConfirmationMinDurationMs",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(py)resultConfirmationMinDurationMs",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C31resultConfirmationMinDurationMsSivp",
+            "moduleName": "BarkoderFrameworkProxy",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)resultConfirmationMinDurationMs",
+                "mangledName": "$s22BarkoderFrameworkProxy0aC0C31resultConfirmationMinDurationMsSivg",
+                "moduleName": "BarkoderFrameworkProxy",
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "resultConfirmationTimeoutMs",
+            "printedName": "resultConfirmationTimeoutMs",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(py)resultConfirmationTimeoutMs",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C27resultConfirmationTimeoutMsSivp",
+            "moduleName": "BarkoderFrameworkProxy",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)resultConfirmationTimeoutMs",
+                "mangledName": "$s22BarkoderFrameworkProxy0aC0C27resultConfirmationTimeoutMsSivg",
+                "moduleName": "BarkoderFrameworkProxy",
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "resultConfirmationResetOnNewBarcodeMs",
+            "printedName": "resultConfirmationResetOnNewBarcodeMs",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(py)resultConfirmationResetOnNewBarcodeMs",
+            "mangledName": "$s22BarkoderFrameworkProxy0aC0C37resultConfirmationResetOnNewBarcodeMsSivp",
+            "moduleName": "BarkoderFrameworkProxy",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@BarkoderFrameworkProxy@objc(cs)BarkoderView(im)resultConfirmationResetOnNewBarcodeMs",
+                "mangledName": "$s22BarkoderFrameworkProxy0aC0C37resultConfirmationResetOnNewBarcodeMsSivg",
                 "moduleName": "BarkoderFrameworkProxy",
                 "declAttributes": [
                   "ObjC"
@@ -14829,1078 +15154,1106 @@
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 3439,
+      "offset": 3449,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 3557,
+      "offset": 3567,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 3668,
+      "offset": 3678,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 3797,
+      "offset": 3807,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 3910,
+      "offset": 3920,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4037,
+      "offset": 4047,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4144,
+      "offset": 4154,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4261,
+      "offset": 4271,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4378,
+      "offset": 4388,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4493,
+      "offset": 4503,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4608,
+      "offset": 4618,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4725,
+      "offset": 4735,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4840,
+      "offset": 4850,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 4949,
+      "offset": 4959,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5060,
+      "offset": 5070,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5171,
+      "offset": 5181,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5284,
+      "offset": 5294,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5397,
+      "offset": 5407,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5514,
+      "offset": 5524,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5635,
+      "offset": 5645,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5752,
+      "offset": 5762,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5867,
+      "offset": 5877,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 5998,
+      "offset": 6008,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6119,
+      "offset": 6129,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6228,
+      "offset": 6238,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6355,
+      "offset": 6365,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6466,
+      "offset": 6476,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6581,
+      "offset": 6591,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6706,
+      "offset": 6716,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 6829,
+      "offset": 6839,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 6958,
+      "offset": 6968,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 7068,
+      "offset": 7078,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 7188,
+      "offset": 7198,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7300,
+      "offset": 7310,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7429,
+      "offset": 7439,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7542,
+      "offset": 7552,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7657,
+      "offset": 7667,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7776,
+      "offset": 7786,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 7901,
+      "offset": 7911,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8016,
+      "offset": 8026,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8131,
+      "offset": 8141,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8248,
+      "offset": 8258,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8353,
+      "offset": 8363,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8472,
+      "offset": 8482,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8595,
+      "offset": 8605,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8716,
+      "offset": 8726,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8847,
+      "offset": 8857,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 8980,
+      "offset": 8990,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 20836,
+      "offset": 20846,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 20977,
+      "offset": 20987,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 21116,
+      "offset": 21126,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 21241,
+      "offset": 21251,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 25407,
+      "offset": 25417,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 25542,
+      "offset": 25552,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 25843,
+      "offset": 25853,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 25991,
+      "offset": 26001,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 26147,
+      "offset": 26157,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 26274,
+      "offset": 26284,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 26421,
+      "offset": 26431,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 26788,
+      "offset": 26798,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 27130,
+      "offset": 27140,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 27259,
+      "offset": 27269,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 27391,
+      "offset": 27401,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 27524,
+      "offset": 27534,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 27663,
+      "offset": 27673,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 27982,
+      "offset": 27992,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 28131,
+      "offset": 28141,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 28431,
+      "offset": 28441,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 28740,
+      "offset": 28750,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 30488,
+      "offset": 30964,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 30626,
+      "offset": 31102,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 30768,
+      "offset": 31244,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 30910,
+      "offset": 31386,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 31046,
+      "offset": 31522,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 31167,
+      "offset": 31643,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 37019,
+      "offset": 38323,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 37170,
+      "offset": 38474,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 37307,
+      "offset": 38611,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 37622,
+      "offset": 38926,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 37799,
+      "offset": 39103,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 37930,
+      "offset": 39234,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 38070,
+      "offset": 39374,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 38204,
+      "offset": 39508,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 38344,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "IntegerLiteral",
-      "offset": 38655,
-      "length": 1,
-      "value": "0"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "IntegerLiteral",
-      "offset": 38795,
-      "length": 1,
-      "value": "0"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 38921,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 39068,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 39217,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 51507,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 51637,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 51761,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 51894,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 52020,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 52160,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 52284,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 66144,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
-      "kind": "BooleanLiteral",
-      "offset": 66479,
+      "offset": 39648,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 66595,
+      "offset": 39959,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 40099,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 40228,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 40372,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 40508,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 40664,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 40789,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 40936,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 41085,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 53375,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 53505,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 53629,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 53762,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 53888,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 54028,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 54152,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 68012,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "BooleanLiteral",
+      "offset": 68347,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
+      "kind": "IntegerLiteral",
+      "offset": 68463,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "Array",
-      "offset": 68613,
+      "offset": 70481,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "Array",
-      "offset": 68670,
+      "offset": 70538,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "Array",
-      "offset": 68724,
+      "offset": 70592,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 68781,
+      "offset": 70649,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 68842,
+      "offset": 70710,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "Array",
-      "offset": 68902,
+      "offset": 70770,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 68967,
+      "offset": 70835,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 69033,
+      "offset": 70901,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "StringLiteral",
-      "offset": 69097,
+      "offset": 70965,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71630,
+      "offset": 73498,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71678,
+      "offset": 73546,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71731,
+      "offset": 73599,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71773,
+      "offset": 73641,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71825,
+      "offset": 73693,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 71873,
+      "offset": 73741,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 71910,
+      "offset": 73778,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 71964,
+      "offset": 73832,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 71970,
+      "offset": 73838,
       "length": 2,
       "value": "30"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 71981,
+      "offset": 73849,
       "length": 2,
       "value": "94"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 71993,
+      "offset": 73861,
       "length": 2,
       "value": "40"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72039,
+      "offset": 73907,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72089,
+      "offset": 73957,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72148,
+      "offset": 74016,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72201,
+      "offset": 74069,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72253,
+      "offset": 74121,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72306,
+      "offset": 74174,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72356,
+      "offset": 74224,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72416,
+      "offset": 74284,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72456,
+      "offset": 74324,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72511,
+      "offset": 74379,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72551,
+      "offset": 74419,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72594,
+      "offset": 74462,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 72636,
+      "offset": 74504,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72705,
+      "offset": 74573,
       "length": 3,
       "value": "0.8"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72717,
+      "offset": 74585,
       "length": 14,
       "value": "0.003921568627"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72739,
+      "offset": 74607,
       "length": 13,
       "value": "0.09803921569"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72761,
+      "offset": 74629,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72806,
+      "offset": 74674,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72866,
+      "offset": 74734,
       "length": 3,
       "value": "0.8"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72878,
+      "offset": 74746,
       "length": 14,
       "value": "0.003921568627"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72900,
+      "offset": 74768,
       "length": 13,
       "value": "0.09803921569"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 72922,
+      "offset": 74790,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 72993,
+      "offset": 74861,
       "length": 3,
       "value": "0.8"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 73005,
+      "offset": 74873,
       "length": 14,
       "value": "0.003921568627"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 73027,
+      "offset": 74895,
       "length": 13,
       "value": "0.09803921569"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73049,
+      "offset": 74917,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73089,
+      "offset": 74957,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73138,
+      "offset": 75006,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73211,
+      "offset": 75079,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73221,
+      "offset": 75089,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73230,
+      "offset": 75098,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "FloatLiteral",
-      "offset": 73240,
+      "offset": 75108,
       "length": 12,
       "value": "0.3950227649"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 73306,
+      "offset": 75174,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "BooleanLiteral",
-      "offset": 73355,
+      "offset": 75223,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/adamantus\/Documents\/GitHub\/barkoder-maui\/FrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy\/BarkoderFrameworkProxy.swift",
       "kind": "IntegerLiteral",
-      "offset": 73405,
+      "offset": 75273,
       "length": 4,
       "value": "3000"
     }

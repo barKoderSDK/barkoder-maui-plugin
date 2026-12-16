@@ -71,7 +71,7 @@
     <file src="lib\ocr\runtimes\win-arm64\native\libiconv.dll" target="runtimes\win-arm64\native" />
 
     <!-- OCR model files (contentFiles with buildAction=None, copied by targets file on Windows only) -->
-    <file src="lib\ocr\contentFiles\any\any\**" target="contentFiles\any\any" />
+    <file src="lib\ocr\contentFiles\*" target="contentFiles\any\any" />
 
     <!-- Build targets (copies OCR models to output on Windows only) -->
     <file src="lib\ocr\buildTransitive\Plugin.Maui.Barkoder.targets" target="buildTransitive" />

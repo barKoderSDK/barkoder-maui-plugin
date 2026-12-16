@@ -10,11 +10,11 @@
 		</data>
 		<key>Headers/iBarkoder.h</key>
 		<data>
-		orZuCQeXVpWRdl/eOdLsegkVXGI=
+		hPAHqfWK4NZICagkbrRLS+TKBEM=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		V6drRvI1Uu1firDFuSyED/Pl78s=
+		SFS+e18U/Q6gSKq0CgAZg6miEXk=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -22,7 +22,7 @@
 		</data>
 		<key>default.metallib</key>
 		<data>
-		CMeyaIoGJ+dPfl57NiMwgpQwjD8=
+		YfhZhFEkGm1UlhYd36X+zzEysP8=
 		</data>
 		<key>mrz.traineddata</key>
 		<data>
@@ -38,11 +38,11 @@
 		</data>
 		<key>n2_384x256_int8.mlmodelc/coremldata.bin</key>
 		<data>
-		ibJbLAQeYjOu/8x9B21tZdBCvsY=
+		HDg9dbqAUpbOa2P44c4sTl6yKwY=
 		</data>
 		<key>n2_384x256_int8.mlmodelc/metadata.json</key>
 		<data>
-		QByGV4BIJqASj75dymhbnXVt0U0=
+		C46d9xDaStzVsP9RSyPdKqS4lRg=
 		</data>
 		<key>n2_384x256_int8.mlmodelc/model.espresso.net</key>
 		<data>
@@ -70,7 +70,7 @@
 		</data>
 		<key>n2_512x384_int8.mlmodelc/coremldata.bin</key>
 		<data>
-		LsdmfKgJTxhqsAsYHzMOCq8b8sg=
+		aXcAJp8ee0HF9Klq+qtvF3Kkg8E=
 		</data>
 		<key>n2_512x384_int8.mlmodelc/metadata.json</key>
 		<data>
@@ -110,7 +110,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			fEBzMJzj59qfnFHtjxKIu51hBwjxt9b4IpDFKxpY11k=
+			J3UR5So0Er05qYMCrY8SCS8Z7X7/Lefsg0cb09en54s=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -124,7 +124,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			9RZDvL8p6lKbRmMb1p/TAyNkUaVkJnMb7WVbKT3xIAA=
+			Q31m48uVu4ndeUwsSY2dzp3QP8KXDDcv8FgA4vtONFw=
 			</data>
 		</dict>
 		<key>mrz.traineddata</key>
@@ -152,14 +152,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			e85TOzyz6jCOTZScsmmvb9eGnAXZeEOzjQ69cL8LZxA=
+			uzF5FW5K8JH90/yDMN9hk0SOONmqsasmUMh7FPqYDfE=
 			</data>
 		</dict>
 		<key>n2_384x256_int8.mlmodelc/metadata.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			1Tz8mAyRCpA1vhh24zzPVguY7+7NCOJ85f7RbAGQok0=
+			mT7kxY3tPBCu7xylmziyezByKxaRqfRcOss1lBwRSEM=
 			</data>
 		</dict>
 		<key>n2_384x256_int8.mlmodelc/model.espresso.net</key>
@@ -208,7 +208,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			5adNusrPAEtaTJCZu4JlGIvm1eRqgD4NiGQZAXT+vGs=
+			EwiOjKhsfrRkV1IQGqLtpkFHfYQPuOziVKd+AibxS40=
 			</data>
 		</dict>
 		<key>n2_512x384_int8.mlmodelc/metadata.json</key>

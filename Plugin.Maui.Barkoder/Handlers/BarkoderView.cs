@@ -160,6 +160,15 @@ public class BarkoderView : View
         Handler?.Invoke(nameof(SetCentricFocusAndExposure), enabled);
     }
 
+    /// <summary>
+    /// Exposure compensation values, in EV (for example -1, 0, 1), that the camera uses in turn while scanning
+    /// (BarkoderView.setExposureCompensationSequence). An empty array turns it off. Android and iOS.
+    /// </summary>
+    public void SetExposureCompensationSequence(float[] sequence)
+    {
+        Handler?.Invoke(nameof(BarkoderView.SetExposureCompensationSequenceRequested), sequence ?? Array.Empty<float>());
+    }
+
     public void SetUPCE1expandToUPCA(bool enabled)
     {
         Handler?.Invoke(nameof(SetUPCE1expandToUPCA), enabled);
@@ -279,6 +288,11 @@ public class BarkoderView : View
     public event EventHandler<BarcodeRangeEventArg>? SetBarcodeTypeLengthRangeRequested;
     public event EventHandler<string>? ConfigureBarkoderRequested;
     public event EventHandler<string>? SetCameraByIdRequested;
+    public event EventHandler<int>? SetResultConfirmationCountRequested;
+    public event EventHandler<int>? SetResultConfirmationMinDurationMsRequested;
+    public event EventHandler<int>? SetResultConfirmationTimeoutMsRequested;
+    public event EventHandler<int>? SetResultConfirmationResetOnNewBarcodeMsRequested;
+    public event EventHandler<float[]>? SetExposureCompensationSequenceRequested;
 
     // Bindable properties
 
@@ -292,10 +306,12 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
     , true
     , defaultBindingMode: BindingMode.TwoWay);
 
+    // No default key (was "Default_License_key"): a view mapped before its key arrived set the SDK up with that
+    // placeholder first, and the SDK then called home on every scanner screen. Give the key once with UseBarkoder.
     public static BindableProperty LicenseKeyProperty = BindableProperty.Create(nameof(LicenseKey)
     , typeof(string)
     , typeof(BarkoderView)
-    , "Default_License_key");
+    , null);
 
     public static BindableProperty VersionProperty = BindableProperty.Create(nameof(Version)
     , typeof(string)
@@ -636,6 +652,20 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
     , typeof(BarkoderView)
     , 0);
 
+    // Defaults are Android SDK's. Until the app sets one, the handler gives the view the SDK's own value when it
+    // connects (iOS SDK's resultConfirmationTimeoutMs default is 3000).
+    public static BindableProperty ResultConfirmationCountProperty =
+        BindableProperty.Create(nameof(ResultConfirmationCount), typeof(int), typeof(BarkoderView), 1);
+
+    public static BindableProperty ResultConfirmationMinDurationMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationMinDurationMs), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty ResultConfirmationTimeoutMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationTimeoutMs), typeof(int), typeof(BarkoderView), 1000);
+
+    public static BindableProperty ResultConfirmationResetOnNewBarcodeMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationResetOnNewBarcodeMs), typeof(int), typeof(BarkoderView), 0);
+
     public static BindableProperty PowerSavingModeProperty = BindableProperty.Create(nameof(PowerSavingMode)
   , typeof(int)
   , typeof(BarkoderView)
@@ -689,11 +719,22 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
         set => SetValue(DeviceIdProperty, value);
     }
 
+    /// <summary>
+    /// Optional: this view's own license key. Leave it unset and give the app's key once at startup with
+    /// <c>UseBarkoder("…")</c>; set it only when this view needs a different license than the app.
+    /// </summary>
     public string LicenseKey
     {
         get => (string)GetValue(LicenseKeyProperty);
         set => SetValue(LicenseKeyProperty, value);
     }
+
+    // The placeholder older versions used as the default; still treated as "no key" if an app sets it.
+    internal const string LegacyPlaceholderKey = "Default_License_key";
+
+    /// <summary>The key the handlers set the SDK up with: this view's own, else the app's (UseBarkoder), else none.</summary>
+    internal string? EffectiveLicenseKey =>
+        !string.IsNullOrWhiteSpace(LicenseKey) && LicenseKey != LegacyPlaceholderKey ? LicenseKey.Trim() : Plugin.Maui.Barkoder.BarkoderLicense.Key;
 
     /// <summary>
     /// Checks or sets if the region of interest (ROI) is visible.
@@ -1467,6 +1508,64 @@ public bool UpcEanDeblurEnabled
         }
     }
 
+    /// <summary>
+    /// How many times a barcode has to be read before it is returned as a result (BarkoderConfig.resultConfirmationCount,
+    /// default 1: the first read). Android and iOS.
+    /// </summary>
+    public int ResultConfirmationCount
+    {
+        get => (int)GetValue(ResultConfirmationCountProperty);
+        set
+        {
+            SetValue(ResultConfirmationCountProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationCountRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The least time, in milliseconds, between a barcode's first read and its confirmation
+    /// (BarkoderConfig.resultConfirmationMinDurationMs, default 0). Android and iOS.
+    /// </summary>
+    public int ResultConfirmationMinDurationMs
+    {
+        get => (int)GetValue(ResultConfirmationMinDurationMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationMinDurationMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationMinDurationMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// How long, in milliseconds, a barcode's reads count towards <see cref="ResultConfirmationCount"/> before they are
+    /// dropped (BarkoderConfig.resultConfirmationTimeoutMs). The SDK's default differs: 1000 on Android, 3000 on iOS;
+    /// until the app sets it, this property takes the SDK's value when the view is connected. Android and iOS.
+    /// </summary>
+    public int ResultConfirmationTimeoutMs
+    {
+        get => (int)GetValue(ResultConfirmationTimeoutMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationTimeoutMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationTimeoutMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// While <see cref="ResultConfirmationCount"/> waits for more reads of a barcode, its count starts over when it has
+    /// not been read for this many milliseconds while other barcodes are
+    /// (BarkoderConfig.resultConfirmationResetOnNewBarcodeMs, default 0: off). Android and iOS.
+    /// </summary>
+    public int ResultConfirmationResetOnNewBarcodeMs
+    {
+        get => (int)GetValue(ResultConfirmationResetOnNewBarcodeMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationResetOnNewBarcodeMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationResetOnNewBarcodeMsRequested), value);
+        }
+    }
+
     public int PowerSavingMode
     {
         get => (int)GetValue(PowerSavingModeProperty);
@@ -2122,6 +2221,38 @@ public bool UpcEanDeblurEnabled
     public void SetThresholdBetweenDuplicatesScans(int thresholdBetweenDuplicatesScans)
     {
         ThresholdBetweenDuplicatesScans = thresholdBetweenDuplicatesScans;
+    }
+
+    /// <summary>
+    /// Sets <see cref="ResultConfirmationCount"/>.
+    /// </summary>
+    public void SetResultConfirmationCount(int resultConfirmationCount)
+    {
+        ResultConfirmationCount = resultConfirmationCount;
+    }
+
+    /// <summary>
+    /// Sets <see cref="ResultConfirmationMinDurationMs"/>.
+    /// </summary>
+    public void SetResultConfirmationMinDurationMs(int resultConfirmationMinDurationMs)
+    {
+        ResultConfirmationMinDurationMs = resultConfirmationMinDurationMs;
+    }
+
+    /// <summary>
+    /// Sets <see cref="ResultConfirmationTimeoutMs"/>.
+    /// </summary>
+    public void SetResultConfirmationTimeoutMs(int resultConfirmationTimeoutMs)
+    {
+        ResultConfirmationTimeoutMs = resultConfirmationTimeoutMs;
+    }
+
+    /// <summary>
+    /// Sets <see cref="ResultConfirmationResetOnNewBarcodeMs"/>.
+    /// </summary>
+    public void SetResultConfirmationResetOnNewBarcodeMs(int resultConfirmationResetOnNewBarcodeMs)
+    {
+        ResultConfirmationResetOnNewBarcodeMs = resultConfirmationResetOnNewBarcodeMs;
     }
 
 

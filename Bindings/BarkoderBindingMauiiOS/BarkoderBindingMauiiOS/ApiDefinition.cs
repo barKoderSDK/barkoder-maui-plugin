@@ -598,6 +598,22 @@ namespace Barkoder.Xamarin
         [Export("duplicatesDelayMs")]
         nint DuplicatesDelayMs { get; }
 
+        // @property (readonly, nonatomic) NSInteger resultConfirmationCount;
+        [Export("resultConfirmationCount")]
+        nint ResultConfirmationCount { get; }
+
+        // @property (readonly, nonatomic) NSInteger resultConfirmationMinDurationMs;
+        [Export("resultConfirmationMinDurationMs")]
+        nint ResultConfirmationMinDurationMs { get; }
+
+        // @property (readonly, nonatomic) NSInteger resultConfirmationTimeoutMs;
+        [Export("resultConfirmationTimeoutMs")]
+        nint ResultConfirmationTimeoutMs { get; }
+
+        // @property (readonly, nonatomic) NSInteger resultConfirmationResetOnNewBarcodeMs;
+        [Export("resultConfirmationResetOnNewBarcodeMs")]
+        nint ResultConfirmationResetOnNewBarcodeMs { get; }
+
         // @property (readonly, nonatomic) BOOL isImageResultEnabled;
         [Export("isImageResultEnabled")]
         bool IsImageResultEnabled { get; }
@@ -665,6 +681,22 @@ namespace Barkoder.Xamarin
 
         [Export("setCentricFocusAndExposureWithArg:")]
         void SetCentricFocusAndExposure(bool arg);
+
+        // -(void)setExposureCompensationSequenceWithArg:(NSArray<NSNumber *> * _Nonnull)arg;
+        [Export("setExposureCompensationSequenceWithArg:")]
+        void SetExposureCompensationSequence(NSNumber[] arg);
+
+        [Export("setResultConfirmationCountWithArg:")]
+        void SetResultConfirmationCount(nint arg);
+
+        [Export("setResultConfirmationMinDurationMsWithArg:")]
+        void SetResultConfirmationMinDurationMs(nint arg);
+
+        [Export("setResultConfirmationTimeoutMsWithArg:")]
+        void SetResultConfirmationTimeoutMs(nint arg);
+
+        [Export("setResultConfirmationResetOnNewBarcodeMsWithArg:")]
+        void SetResultConfirmationResetOnNewBarcodeMs(nint arg);
 
         [Export("setUPCEexpandToUPCAWithArg:")]
         void SetUPCEexpandToUPCA(bool arg);
