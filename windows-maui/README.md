@@ -25,6 +25,10 @@ windows-maui/
 │       └── BarkoderHelper.cs       # Static utilities & templates
 ```
 
+## Running the sample
+
+Put your Barkoder licence key in `BKDSampleMAUI/license.key` (one line). git ignores that file, so the key stays on your machine. Without it the sample runs unlicensed.
+
 ## Quick Start
 
 ```csharp
