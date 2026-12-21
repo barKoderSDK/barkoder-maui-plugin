@@ -66,18 +66,9 @@ public partial class MainPage : ContentPage
         await RefreshCameraListAsync();
     }
 
-    // The licence key comes from license.key next to BKDSampleMAUI.csproj, which git ignores;
-    // the csproj builds it into the app. Without that file the sample runs unlicensed.
-    private static string LicenseKey =>
-        typeof(MainPage).Assembly
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
-            .OfType<System.Reflection.AssemblyMetadataAttribute>()
-            .FirstOrDefault(a => a.Key == "BarkoderLicenseKey")?.Value
-        ?? "YOUR_LICENSE_KEY";
-
     private BarkoderConfig BuildConfig()
     {
-        var config = new BarkoderConfig(LicenseKey);
+        var config = new BarkoderConfig("PEmBIohr9EZXgCkySoetbwP4gvOfMcGzgxKPL2X6uqOhO-ks9vpXUc9zILWWBkt9US-wE0DJVqwbSH3-aCYLcReF_kX2X_T-f5CjJfDe3eQn7ejMDuzAbJvS0e7ms7Y8sSgMn7t1Y9Q1o_OuK17KbzNpMCOX2DTLkkUZsjofiCCdMjSSV-QIDX_0akdmVCGkod_U0rujfiC6muXRKTTp56HPU4WkZsk3djDo7DBTT0U.");
 
         var decoders = new List<DecoderType>();
         // 1D

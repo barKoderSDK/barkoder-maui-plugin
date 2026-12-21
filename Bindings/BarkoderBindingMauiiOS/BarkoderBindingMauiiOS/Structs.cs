@@ -288,8 +288,9 @@ namespace Barkoder.Xamarin
         nint DpmMode { get; set; }
     }
 
+    // Passed to the proxy's Swift Int (64-bit): as an int the call carries a 32-bit value and the proxy drops it
     [BaseType(typeof(nint))]
-    public enum BarkoderResolution
+    public enum BarkoderResolution : long
     {
         HD,
         FHD,
@@ -329,8 +330,9 @@ namespace Barkoder.Xamarin
         NORMAL
     }
 
+    // The SDK's BarkoderCameraPosition is an NSInteger enum (64-bit)
     [BaseType(typeof(nint))]
-    public enum BarkoderCameraPosition
+    public enum BarkoderCameraPosition : long
     {
         BACK,
         FRONT
@@ -409,7 +411,16 @@ namespace Barkoder.Xamarin
         kix,
         japanesePost,
         maxicode,
-        ocrText
+        ocrText,
+        // SDK 2.0: the SDK's DecoderType values (the proxy reads this value as a DecoderType)
+        rmqr = 41,
+        pharmacode = 42,
+        pharmacodeTwoTrack = 43,
+        upu4State = 44,
+        canadaPost = 45,
+        hanXin = 46,
+        mailmark = 47,
+        cepNet = 48
     }
 
     [BaseType(typeof(int))]
@@ -455,7 +466,15 @@ namespace Barkoder.Xamarin
         KIX = 37,
         JapanesePost = 38,
         Maxicode = 39,
-        OCRText = 40
+        OCRText = 40,
+        Rmqr = 41,
+        Pharmacode = 42,
+        PharmacodeTwoTrack = 43,
+        UPU4State = 44,
+        CanadaPost = 45,
+        HanXin = 46,
+        Mailmark = 47,
+        CEPNet = 48
     }
 
     [BaseType(typeof(nint))]

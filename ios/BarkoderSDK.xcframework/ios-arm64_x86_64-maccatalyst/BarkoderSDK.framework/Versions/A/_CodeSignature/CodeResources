@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/Info.plist</key>
 		<data>
-		Q8YhTeR8RPNZ8gZebYp0XhuqWXo=
+		NkaHY1dpp5GuTTicjtEXSVIlDSQ=
 		</data>
 		<key>Resources/beep.wav</key>
 		<data>
@@ -14,7 +14,7 @@
 		</data>
 		<key>Resources/templates.json</key>
 		<data>
-		RYc605qzXe4YcxRGTfrmTdDJrxg=
+		Op+f+fKmYoN4IGIZCU9g102nDGA=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -23,7 +23,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			TQ1U2pWXcQgsFTc70u12ICv8HuPSwqLH6L4mvGTEKN8=
+			VZrGe6Uq10Smj4kFhtwqSwEczfWQZv/spP6tmFcSj6M=
 			</data>
 		</dict>
 		<key>Headers/BarkoderSDK.h</key>
@@ -37,42 +37,42 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			TJR4eTQoZYz0cGTi6923px33msGqaNZv6+KIrX8xfSQ=
+			v087hi8UzKfnxiF5jiVkJPVCNuY8RuYF7k3fyzPGRBQ=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			KSjyG4JFmEymkX3Gn78j/YieA9hDHs1tw+uA+QWP730=
+			L8jSq4MQuyX8E9H5ZAlIHc0hT6QxICzOYT6d2BfmDiQ=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/arm64-apple-ios-macabi.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			TJR4eTQoZYz0cGTi6923px33msGqaNZv6+KIrX8xfSQ=
+			v087hi8UzKfnxiF5jiVkJPVCNuY8RuYF7k3fyzPGRBQ=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			B//AhXSgyVago+6od7U5jgYya0JOPD1HJxLX0pbm1Fo=
+			5lwKqo4+sBq3Zr2FbFe8s7/l6P/8vWcXborMes7MlQI=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			NsVP/skWhbfpenq0bNO3rIuYdDhJSc60YkfzgEBb0x0=
+			IEFEXA5v6lLeLPbKDrNw0xtK6qy1Y5F2uKkrtD82yb0=
 			</data>
 		</dict>
 		<key>Modules/BarkoderSDK.swiftmodule/x86_64-apple-ios-macabi.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			B//AhXSgyVago+6od7U5jgYya0JOPD1HJxLX0pbm1Fo=
+			5lwKqo4+sBq3Zr2FbFe8s7/l6P/8vWcXborMes7MlQI=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -86,7 +86,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			w1ZTCoXzS9AdAQLfdLgBtOXy449EHe6veCYEIofgRpA=
+			YgU9BPJYPHSYAW3PhAn4WpymUohnz9sJFTxleAUaNVA=
 			</data>
 		</dict>
 		<key>Resources/beep.wav</key>
@@ -100,7 +100,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			H5JOUvXgRqzB7rpEyAl+5AJGwaLw7B2AQXK9qjtNHSU=
+			y8eZDJetvYMw/1fnjGWB97p9NAynAVUh6LZWvnoIHpI=
 			</data>
 		</dict>
 	</dict>

@@ -28,6 +28,11 @@ public class BarkoderProxy: NSObject {
         ))
         return barkoderView
     }
+
+    // SDK 2.0: the ROI exposure metering size last set (the iOS SDK has a setter only), and the MAUI listener of the
+    // scan layout state.
+    var roiExposureMeteringSizePercent: Int = 0
+    var scanLayoutStateCallback: ((ScanLayoutStatePayload) -> Void)?
     
     @objc
     public var config: BKDConfig? {
@@ -319,7 +324,7 @@ public class BarkoderProxy: NSObject {
     
     @objc
     public func setLocationLineColor(arg: String) {
-        barkoderView.config?.locationLineColor = .red
+        barkoderView.config?.locationLineColor = Util.initColorWith(hexString: arg)
     }
     
     @objc
@@ -953,33 +958,7 @@ public class BarkoderProxy: NSObject {
     public func setCentricFocusAndExposure(arg: Bool) {
         barkoderView.setCentricFocusAndExposure(arg);
     }
-
-    // Exposure compensation values in EV, used in turn while scanning; empty turns it off.
-    @objc
-    public func setExposureCompensationSequence(arg: [NSNumber]) {
-        barkoderView.setExposureCompensationSequence(arg.map { $0.floatValue })
-    }
-
-    @objc
-    public func setResultConfirmationCount(arg: Int) {
-        barkoderView.config?.resultConfirmationCount = arg
-    }
-
-    @objc
-    public func setResultConfirmationMinDurationMs(arg: Int) {
-        barkoderView.config?.resultConfirmationMinDurationMs = arg
-    }
-
-    @objc
-    public func setResultConfirmationTimeoutMs(arg: Int) {
-        barkoderView.config?.resultConfirmationTimeoutMs = arg
-    }
-
-    @objc
-    public func setResultConfirmationResetOnNewBarcodeMs(arg: Int) {
-        barkoderView.config?.resultConfirmationResetOnNewBarcodeMs = arg
-    }
-
+    
     @objc
     public func setUPCEexpandToUPCA(arg: Bool) {
         barkoderView.config?.decoderConfig?.upcE.expandToUPCA = arg;
@@ -1179,26 +1158,6 @@ public class BarkoderProxy: NSObject {
     public var duplicatesDelayMs: Int {
         return Int(barkoderView.config?.decoderConfig?.duplicatesDelayMs ?? 0)
     }
-
-    @objc
-    public var resultConfirmationCount: Int {
-        return barkoderView.config?.resultConfirmationCount ?? 0
-    }
-
-    @objc
-    public var resultConfirmationMinDurationMs: Int {
-        return barkoderView.config?.resultConfirmationMinDurationMs ?? 0
-    }
-
-    @objc
-    public var resultConfirmationTimeoutMs: Int {
-        return barkoderView.config?.resultConfirmationTimeoutMs ?? 0
-    }
-
-    @objc
-    public var resultConfirmationResetOnNewBarcodeMs: Int {
-        return barkoderView.config?.resultConfirmationResetOnNewBarcodeMs ?? 0
-    }
     
     @objc
     public var isImageResultEnabled: Bool {
@@ -1306,6 +1265,22 @@ public class BarkoderProxy: NSObject {
             return decoderConfig.japanesePost.enabled
         case MaxiCode:
             return decoderConfig.maxiCode.enabled
+        case RMQR:
+            return decoderConfig.rmqr.enabled
+        case HanXin:
+            return decoderConfig.hanXin.enabled
+        case Mailmark:
+            return decoderConfig.mailmark.enabled
+        case CanadaPost:
+            return decoderConfig.canadaPost.enabled
+        case CEPNet:
+            return decoderConfig.cepnet.enabled
+        case UPU4State:
+            return decoderConfig.upu4State.enabled
+        case Pharmacode:
+            return decoderConfig.pharmacode.enabled
+        case PharmacodeTwoTrack:
+            return decoderConfig.pharmacodeTwoTrack.enabled
         default:
             // TODO: - Handle error for invalid barkoder config
             return false
@@ -1403,6 +1378,22 @@ public class BarkoderProxy: NSObject {
             decoderConfig.japanesePost.enabled = enabled
         case MaxiCode:
             decoderConfig.maxiCode.enabled = enabled
+        case RMQR:
+            decoderConfig.rmqr.enabled = enabled
+        case HanXin:
+            decoderConfig.hanXin.enabled = enabled
+        case Mailmark:
+            decoderConfig.mailmark.enabled = enabled
+        case CanadaPost:
+            decoderConfig.canadaPost.enabled = enabled
+        case CEPNet:
+            decoderConfig.cepnet.enabled = enabled
+        case UPU4State:
+            decoderConfig.upu4State.enabled = enabled
+        case Pharmacode:
+            decoderConfig.pharmacode.enabled = enabled
+        case PharmacodeTwoTrack:
+            decoderConfig.pharmacodeTwoTrack.enabled = enabled
         default:
             // TODO: - Handle error for invalid barkoder config
             break
@@ -1430,6 +1421,10 @@ public class BarkoderProxy: NSObject {
             decoderConfig.msi.setLengthRangeWithMinimum(Int32(minValue), maximum: Int32(maxValue))
         case Codabar:
             decoderConfig.codabar.setLengthRangeWithMinimum(Int32(minValue), maximum: Int32(maxValue))
+        case Pharmacode:
+            decoderConfig.pharmacode.setLengthRangeWithMinimum(Int32(minValue), maximum: Int32(maxValue))
+        case PharmacodeTwoTrack:
+            decoderConfig.pharmacodeTwoTrack.setLengthRangeWithMinimum(Int32(minValue), maximum: Int32(maxValue))
         default:
             // TODO: - Handle error for invalid barkoder config
             break
@@ -1462,6 +1457,12 @@ public class BarkoderProxy: NSObject {
                 .map { Int($0) }
         case Codabar:
             return [decoderConfig.code128.minimumLength, decoderConfig.code128.maximumLength]
+                .map { Int($0) }
+        case Pharmacode:
+            return [decoderConfig.pharmacode.minimumLength, decoderConfig.pharmacode.maximumLength]
+                .map { Int($0) }
+        case PharmacodeTwoTrack:
+            return [decoderConfig.pharmacodeTwoTrack.minimumLength, decoderConfig.pharmacodeTwoTrack.maximumLength]
                 .map { Int($0) }
         default:
             // TODO: - Handle error for invalid barkoder config
@@ -2365,4 +2366,494 @@ class BarkoderConfigDefaults {
 	static let barcodeThumbnailOnResultEnabled: Bool = true
 	static let multicodeCachingEnabled: Bool = false
 	static let multicodeCachingDuration: Int = 3000
+}
+
+// MARK: - SDK 2.0 (barKoder MAUI 1.7.3)
+// What the SDK added since 1.7.2: the decoder's new settings and symbologies, scan layouts, the view's raw images and
+// exposure, the AR config's new fields, ML models, global options, and image calls with areas to skip.
+
+/// Where a scan layout stands (BarkoderScanLayoutState), with the label's corners for C#.
+@objc(ScanLayoutStatePayload)
+public class ScanLayoutStatePayload: NSObject {
+    @objc public var acceptState: Int = 0   // BarkoderScanLayoutAcceptState: 0 waiting, 1 required, 2 complete
+    @objc public var canReset: Bool = false
+    @objc public var fieldsRead: Int = 0
+    @objc public var fieldCount: Int = 0
+    @objc public var missing: [String] = []
+    @objc public var label: DecoderResult?
+    @objc public var labelLocation: [NSValue] = []
+
+    convenience init(_ state: BarkoderScanLayoutState) {
+        self.init()
+        acceptState = state.acceptState.rawValue
+        canReset = state.canReset
+        fieldsRead = state.fieldsRead
+        fieldCount = state.fieldCount
+        missing = state.missing
+        label = state.label
+        if let label = state.label {
+            labelLocation = BarkoderProxy.locationValues(label)
+        }
+    }
+}
+
+/// The answer of an SDK call that gives back a number and an error text (the ML model calls).
+@objc(BKDCallResult)
+public class BKDCallResult: NSObject {
+    @objc public var result: Int = -1
+    @objc public var error: String = ""
+}
+
+extension BarkoderProxy {
+
+    private var decoderConfigOrNil: Config? { barkoderView?.config?.decoderConfig }
+
+    // The SDK's own objects, to read their values by key (the MAUI sample's self-test checks the plugin against them).
+    @objc public var nativeBarkoderConfig: NSObject? { barkoderView?.config }
+    @objc public var nativeDecoderConfig: NSObject? { barkoderView?.config?.decoderConfig }
+    @objc public var nativeARConfig: NSObject? { barkoderView?.config?.arConfig }
+
+    // MARK: Decoder settings
+
+    @objc public var scanLayout: String {
+        get { decoderConfigOrNil?.scanLayout ?? "" }
+        set { decoderConfigOrNil?.scanLayout = newValue }
+    }
+
+    @objc public var code128Deblur: Int {
+        get { Int(decoderConfigOrNil?.code128Deblur ?? 0) }
+        set { decoderConfigOrNil?.code128Deblur = Int32(newValue) }
+    }
+
+    @objc public var frameRotation: Int {
+        get { Int(decoderConfigOrNil?.frameRotation ?? 0) }
+        set { decoderConfigOrNil?.frameRotation = Int32(newValue) }
+    }
+
+    @objc public var qrDeblur: Int {
+        get { Int(decoderConfigOrNil?.qr.deblur ?? 0) }
+        set { decoderConfigOrNil?.qr.deblur = Int32(newValue) }
+    }
+
+    @objc public var qrEffort: Int {
+        get { Int(decoderConfigOrNil?.qr.effort ?? -1) }
+        set { decoderConfigOrNil?.qr.effort = Int32(newValue) }
+    }
+
+    @objc public var qrSmartGrid: Int {
+        get { Int(decoderConfigOrNil?.qr.smartGrid ?? -1) }
+        set { decoderConfigOrNil?.qr.smartGrid = Int32(newValue) }
+    }
+
+    @objc public var datamatrixDeblur: Int {
+        get { Int(decoderConfigOrNil?.datamatrix.deblur ?? 0) }
+        set { decoderConfigOrNil?.datamatrix.deblur = Int32(newValue) }
+    }
+
+    @objc public var datamatrixEffort: Int {
+        get { Int(decoderConfigOrNil?.datamatrix.effort ?? -1) }
+        set { decoderConfigOrNil?.datamatrix.effort = Int32(newValue) }
+    }
+
+    @objc public var datamatrixSmartGrid: Int {
+        get { Int(decoderConfigOrNil?.datamatrix.smartGrid ?? -1) }
+        set { decoderConfigOrNil?.datamatrix.smartGrid = Int32(newValue) }
+    }
+
+    @objc public var aztecDeblur: Int {
+        get { Int(decoderConfigOrNil?.aztec.deblur ?? 0) }
+        set { decoderConfigOrNil?.aztec.deblur = Int32(newValue) }
+    }
+
+    @objc public var aztecSmartGrid: Int {
+        get { Int(decoderConfigOrNil?.aztec.smartGrid ?? -1) }
+        set { decoderConfigOrNil?.aztec.smartGrid = Int32(newValue) }
+    }
+
+    @objc public var pdf417Deblur: Int {
+        get { Int(decoderConfigOrNil?.pdf417.deblur ?? 0) }
+        set { decoderConfigOrNil?.pdf417.deblur = Int32(newValue) }
+    }
+
+    @objc public var pdf417Effort: Int {
+        get { Int(decoderConfigOrNil?.pdf417.effort ?? -1) }
+        set { decoderConfigOrNil?.pdf417.effort = Int32(newValue) }
+    }
+
+    @objc public var ocrTextLanguages: [String] {
+        get { decoderConfigOrNil?.ocrText.languages ?? [] }
+        set { decoderConfigOrNil?.ocrText.languages = newValue }
+    }
+
+    /// The decoder Config.decodingTimeoutMs: the time limit of one frame's decoding in milliseconds; 0 (default) no limit.
+    @objc public var decodingTimeoutMs: Int {
+        get { Int(decoderConfigOrNil?.decodingTimeoutMs ?? 0) }
+        set { decoderConfigOrNil?.decodingTimeoutMs = Int32(clamping: newValue) }
+    }
+
+    /// The match filter is set (Android: BarkoderConfig.hasActiveMatchFilter, a filter that is not empty).
+    @objc public var hasActiveMatchFilter: Bool {
+        !(decoderConfigOrNil?.matchFilter.isEmpty ?? true)
+    }
+
+    /// method: the SDK's DecodingMethod (0 default, 1 segmented, 2 line, 3 line and segmented); 1D types only.
+    @objc public func setBarcodeTypeDecodingMethod(barcodeType: BarcodeType, method: Int) {
+        specificConfig(for: barcodeType)?.decodingMethod = DecodingMethod(rawValue: UInt32(method))
+    }
+
+    @objc public func getBarcodeTypeDecodingMethod(barcodeType: BarcodeType) -> Int {
+        Int(specificConfig(for: barcodeType)?.decodingMethod.rawValue ?? 0)
+    }
+
+    /// Licensed, and the SDK's type name, of a symbology (the MAUI sample's self-test shows them).
+    @objc public func isBarcodeTypeLicensed(barcodeType: BarcodeType) -> Bool {
+        specificConfig(for: barcodeType)?.isLicensed() ?? false
+    }
+
+    @objc public func getBarcodeTypeName(barcodeType: BarcodeType) -> String {
+        specificConfig(for: barcodeType)?.typeName() ?? ""
+    }
+
+    /// 0, or -1 for an option the SDK does not know.
+    @objc public func setCustomOptionString(option: String, value: String) -> Int {
+        Int(decoderConfigOrNil?.setcustomOptionString(option, value: value) ?? -1)
+    }
+
+    @objc public func getCustomOptionString(option: String) -> String {
+        decoderConfigOrNil?.getcustomOptionString(option) ?? ""
+    }
+
+    @objc public func getCustomOption(option: String) -> Int {
+        Int(decoderConfigOrNil?.getcustomOption(option) ?? 0)
+    }
+
+    // MARK: Scan layouts
+
+    @objc public func resetScanLayout() {
+        barkoderView?.resetScanLayout()
+    }
+
+    @objc public func acceptScanLayout() {
+        barkoderView?.acceptScanLayout()
+    }
+
+    /// frame: x, y, width, height in points, or nil for the SDK's place. Every nil keeps the SDK's look.
+    @objc public func configureScanLayoutButtons(visible: Bool, frame: [NSNumber]?, resetTitle: String?,
+                                                 acceptTitle: String?, resetIcon: UIImage?, acceptIcon: UIImage?,
+                                                 titleColor: UIColor?, resetColor: UIColor?,
+                                                 acceptColorWaiting: UIColor?, acceptColorRequired: UIColor?,
+                                                 acceptColorComplete: UIColor?, cornerRadius: NSNumber?,
+                                                 onStateChanged: ((ScanLayoutStatePayload) -> Void)?) {
+        var rect: NSValue?
+        if let frame, frame.count == 4 {
+            rect = NSValue(cgRect: CGRect(x: frame[0].doubleValue, y: frame[1].doubleValue,
+                                          width: frame[2].doubleValue, height: frame[3].doubleValue))
+        }
+        scanLayoutStateCallback = onStateChanged
+        barkoderView?.configureScanLayoutButtons(
+            visible: visible, frame: rect, resetTitle: resetTitle, acceptTitle: acceptTitle, resetIcon: resetIcon,
+            acceptIcon: acceptIcon, titleColor: titleColor, resetColor: resetColor,
+            acceptColorWaiting: acceptColorWaiting, acceptColorRequired: acceptColorRequired,
+            acceptColorComplete: acceptColorComplete, cornerRadius: cornerRadius,
+            onStateChanged: { [weak self] state in
+                self?.scanLayoutStateCallback?(ScanLayoutStatePayload(state))
+            })
+    }
+
+    // MARK: View: camera
+
+    @objc public var roiExposureMetering: Int {
+        get { roiExposureMeteringSizePercent }
+        set {
+            roiExposureMeteringSizePercent = newValue
+            barkoderView?.setROIExposureMetering(sizePercent: newValue)
+        }
+    }
+
+    @objc public func setExposureCompensationSequence(values: [NSNumber]) {
+        barkoderView?.setExposureCompensationSequence(values.map { $0.floatValue })
+    }
+
+    // MARK: BarkoderConfig
+
+    @objc public var locationCornerRadius: Float {
+        get { barkoderView?.config?.locationCornerRadius ?? 0 }
+        set { barkoderView?.config?.locationCornerRadius = newValue }
+    }
+
+    @objc public var showFrameCandidates: Bool {
+        get { barkoderView?.config?.showFrameCandidates ?? false }
+        set { barkoderView?.config?.showFrameCandidates = newValue }
+    }
+
+    @objc public var resultConfirmationCount: Int {
+        get { barkoderView?.config?.resultConfirmationCount ?? 0 }
+        set { barkoderView?.config?.resultConfirmationCount = newValue }
+    }
+
+    @objc public var resultConfirmationMinDurationMs: Int {
+        get { barkoderView?.config?.resultConfirmationMinDurationMs ?? 0 }
+        set { barkoderView?.config?.resultConfirmationMinDurationMs = newValue }
+    }
+
+    @objc public var resultConfirmationTimeoutMs: Int {
+        get { barkoderView?.config?.resultConfirmationTimeoutMs ?? 0 }
+        set { barkoderView?.config?.resultConfirmationTimeoutMs = newValue }
+    }
+
+    @objc public var resultConfirmationResetOnNewBarcodeMs: Int {
+        get { barkoderView?.config?.resultConfirmationResetOnNewBarcodeMs ?? 0 }
+        set { barkoderView?.config?.resultConfirmationResetOnNewBarcodeMs = newValue }
+    }
+
+    // MARK: BarkoderARConfig
+
+    @objc public var arLocationTransitionAcceleration: Float {
+        get { barkoderView?.config?.arConfig.locationTransitionAcceleration ?? 0 }
+        set { barkoderView?.config?.arConfig.locationTransitionAcceleration = newValue }
+    }
+
+    @objc public var arLocationTransitionDeceleration: Float {
+        get { barkoderView?.config?.arConfig.locationTransitionDeceleration ?? 0 }
+        set { barkoderView?.config?.arConfig.locationTransitionDeceleration = newValue }
+    }
+
+    @objc public var arUseGyroscope: Bool {
+        get { barkoderView?.config?.arConfig.useGyroscope ?? false }
+        set { barkoderView?.config?.arConfig.useGyroscope = newValue }
+    }
+
+    @objc public var arHideOutsideScanArea: Bool {
+        get { barkoderView?.config?.arConfig.hideOutsideScanArea ?? false }
+        set { barkoderView?.config?.arConfig.hideOutsideScanArea = newValue }
+    }
+
+    @objc public var arSkipTrackedRegions: Bool {
+        get { barkoderView?.config?.arConfig.skipTrackedRegions ?? false }
+        set { barkoderView?.config?.arConfig.skipTrackedRegions = newValue }
+    }
+
+    @objc public var arSkipRefreshMs: Int {
+        get { barkoderView?.config?.arConfig.skipRefreshMs ?? 0 }
+        set { barkoderView?.config?.arConfig.skipRefreshMs = newValue }
+    }
+
+    @objc public var arSkipMaxResults: Int {
+        get { barkoderView?.config?.arConfig.skipMaxResults ?? 0 }
+        set { barkoderView?.config?.arConfig.skipMaxResults = newValue }
+    }
+
+    @objc public var arSkipMaxSpeedPercent: Float {
+        get { barkoderView?.config?.arConfig.skipMaxSpeedPercent ?? 0 }
+        set { barkoderView?.config?.arConfig.skipMaxSpeedPercent = newValue }
+    }
+
+    @objc public var arSkipLookWhileMoving: Bool {
+        get { barkoderView?.config?.arConfig.skipLookWhileMoving ?? false }
+        set { barkoderView?.config?.arConfig.skipLookWhileMoving = newValue }
+    }
+
+    @objc public var arShowSkippedShade: Bool {
+        get { barkoderView?.config?.arConfig.showSkippedShade ?? false }
+        set { barkoderView?.config?.arConfig.showSkippedShade = newValue }
+    }
+
+    @objc public var arAppearDurationMs: Int {
+        get { barkoderView?.config?.arConfig.appearDurationMs ?? 0 }
+        set { barkoderView?.config?.arConfig.appearDurationMs = newValue }
+    }
+
+    @objc public var arAppearStartPercent: Int {
+        get { barkoderView?.config?.arConfig.appearStartPercent ?? 0 }
+        set { barkoderView?.config?.arConfig.appearStartPercent = newValue }
+    }
+
+    @objc public var arAppearCurve: Int {
+        get { barkoderView?.config?.arConfig.appearCurve ?? 0 }
+        set { barkoderView?.config?.arConfig.appearCurve = newValue }
+    }
+
+    @objc public var arCornerRadius: Float {
+        get { barkoderView?.config?.arConfig.cornerRadius ?? 0 }
+        set { barkoderView?.config?.arConfig.cornerRadius = newValue }
+    }
+
+    @objc public var arRevealMaxSpeedPercent: Float {
+        get { barkoderView?.config?.arConfig.revealMaxSpeedPercent ?? 0 }
+        set { barkoderView?.config?.arConfig.revealMaxSpeedPercent = newValue }
+    }
+
+    @objc public var arGlideMaxJump: Float {
+        get { barkoderView?.config?.arConfig.glideMaxJump ?? 0 }
+        set { barkoderView?.config?.arConfig.glideMaxJump = newValue }
+    }
+
+    @objc public var arPredictionMaxMs: Int {
+        get { barkoderView?.config?.arConfig.predictionMaxMs ?? 0 }
+        set { barkoderView?.config?.arConfig.predictionMaxMs = newValue }
+    }
+
+    @objc public var arDecodingTimeoutMs: Int {
+        get { barkoderView?.config?.arConfig.decodingTimeoutMs ?? 0 }
+        set { barkoderView?.config?.arConfig.decodingTimeoutMs = newValue }
+    }
+
+    @objc public var arScanLayoutAutoAccept: Bool {
+        get { barkoderView?.config?.arConfig.scanLayoutAutoAccept ?? false }
+        set { barkoderView?.config?.arConfig.scanLayoutAutoAccept = newValue }
+    }
+
+    @objc public var arScanLayoutTextInside: Bool {
+        get { barkoderView?.config?.arConfig.scanLayoutTextInside ?? false }
+        set { barkoderView?.config?.arConfig.scanLayoutTextInside = newValue }
+    }
+
+    // MARK: App-wide settings
+
+    private static var autoBoostEnabledValue = false
+
+    /// option: the SDK's GlobalOption value (0 SetMaximumThreads ... 11 SetMaximumTotalThreads).
+    @objc public static func setGlobalOption(option: Int, value: Int) -> Int {
+        Int(Config.setGlobalOption(GlobalOption(rawValue: UInt32(option)), value: Int32(value)))
+    }
+
+    @objc public static func getGlobalOption(option: Int) -> Int {
+        Int(Config.getGlobalOption(GlobalOption(rawValue: UInt32(option))))
+    }
+
+    /// What BarkoderConfig.autoBoostEnabled sets: the global custom option auto_boost.
+    @objc public static func setAutoBoostEnabled(enabled: Bool) {
+        autoBoostEnabledValue = enabled
+        Config.setcustomOptionGlobal("auto_boost", value: enabled ? 1 : 0)
+    }
+
+    @objc public static func isAutoBoostEnabled() -> Bool {
+        autoBoostEnabledValue
+    }
+
+    @objc public static func getAvailableTextLanguages() -> [String] {
+        Config.getAvailableTextLanguages()
+    }
+
+    /// An empty string when the SDK can use the layout, else what is wrong with it.
+    @objc public static func checkScanLayout(layout: String) -> String {
+        Config.checkScanLayout(layout)
+    }
+
+    // MARK: ML models (type: BKModelType, 0 locator, 1 MRZ OCR)
+
+    private static func call(_ type: Int, _ body: (BKModelType, AutoreleasingUnsafeMutablePointer<NSString?>) -> Int32) -> BKDCallResult {
+        let callResult = BKDCallResult()
+        guard let modelType = BKModelType(rawValue: type) else {
+            callResult.error = "unknown ML model type \(type)"
+            return callResult
+        }
+        var error: NSString?
+        callResult.result = Int(body(modelType, &error))
+        callResult.error = (error as String?) ?? ""
+        return callResult
+    }
+
+    @objc public static func addMLModelFile(type: Int, path: String, name: String?) -> BKDCallResult {
+        call(type) { Config.addMLModelFile($0, path: path, name: name, error: $1) }
+    }
+
+    @objc public static func addMLModelData(type: Int, data: Data, name: String?) -> BKDCallResult {
+        call(type) { Config.addMLModelData($0, data: data, name: name, error: $1) }
+    }
+
+    @objc public static func addMLModelFolder(type: Int, path: String) -> BKDCallResult {
+        call(type) { Config.addMLModelFolder($0, path: path, error: $1) }
+    }
+
+    @objc public static func setMLModel(type: Int, index: Int) -> BKDCallResult {
+        call(type) { Config.setMLModel($0, index: Int32(index), error: $1) }
+    }
+
+    @objc public static func setMLModelByName(type: Int, name: String) -> BKDCallResult {
+        call(type) { Config.setMLModelByName($0, name: name, error: $1) }
+    }
+
+    @objc public static func getMLModelCount(type: Int) -> Int {
+        guard let modelType = BKModelType(rawValue: type) else { return -1 }
+        return Int(Config.getMLModelCount(modelType))
+    }
+
+    @objc public static func getMLModel(type: Int) -> Int {
+        guard let modelType = BKModelType(rawValue: type) else { return -1 }
+        return Int(Config.getMLModel(modelType))
+    }
+
+    /// The model's information as JSON (as the Android SDK gives it), or "" for a wrong index.
+    @objc public static func getMLModelInfo(type: Int, index: Int) -> String {
+        guard let modelType = BKModelType(rawValue: type),
+              let info = Config.getMLModelInfo(modelType, index: Int32(index)) else { return "" }
+        guard JSONSerialization.isValidJSONObject(info),
+              let data = try? JSONSerialization.data(withJSONObject: info, options: [.sortedKeys]),
+              let json = String(data: data, encoding: .utf8) else {
+            return String(describing: info)
+        }
+        return json
+    }
+
+    static func locationValues(_ result: DecoderResult) -> [NSValue] {
+        guard let points = result.getLocationPoints() else { return [] }
+        return (0..<4).map { NSValue(cgPoint: points[$0]) }
+    }
+
+    func specificConfig(for barcodeType: BarcodeType) -> SpecificConfig? {
+        guard let config = decoderConfigOrNil else { return nil }
+        switch DecoderType(rawValue: barcodeType.rawValue) {
+        case Aztec: return config.aztec
+        case AztecCompact: return config.aztecCompact
+        case QR: return config.qr
+        case QRMicro: return config.qrMicro
+        case Code128: return config.code128
+        case Code93: return config.code93
+        case Code39: return config.code39
+        case Codabar: return config.codabar
+        case Code11: return config.code11
+        case Msi: return config.msi
+        case UpcA: return config.upcA
+        case UpcE: return config.upcE
+        case UpcE1: return config.upcE1
+        case Ean13: return config.ean13
+        case Ean8: return config.ean8
+        case PDF417: return config.pdf417
+        case PDF417Micro: return config.pdf417Micro
+        case Datamatrix: return config.datamatrix
+        case Code25: return config.code25
+        case Interleaved25: return config.interleaved25
+        case ITF14: return config.itf14
+        case IATA25: return config.iata25
+        case Matrix25: return config.matrix25
+        case Datalogic25: return config.datalogic25
+        case COOP25: return config.coop25
+        case Code32: return config.code32
+        case Telepen: return config.telepen
+        case Dotcode: return config.dotcode
+        case IDDocument: return config.idDocument
+        case Databar14: return config.databar14
+        case DatabarLimited: return config.databarLimited
+        case DatabarExpanded: return config.databarExpanded
+        case PostalIMB: return config.postalIMB
+        case Postnet: return config.postnet
+        case Planet: return config.planet
+        case AustralianPost: return config.australianPost
+        case RoyalMail: return config.royalMail
+        case KIX: return config.kix
+        case JapanesePost: return config.japanesePost
+        case MaxiCode: return config.maxiCode
+        case OCRText: return config.ocrText
+        case RMQR: return config.rmqr
+        case HanXin: return config.hanXin
+        case Mailmark: return config.mailmark
+        case CanadaPost: return config.canadaPost
+        case CEPNet: return config.cepnet
+        case UPU4State: return config.upu4State
+        case Pharmacode: return config.pharmacode
+        case PharmacodeTwoTrack: return config.pharmacodeTwoTrack
+        default: return nil
+        }
+    }
 }

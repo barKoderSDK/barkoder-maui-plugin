@@ -91,15 +91,16 @@ namespace Barkoder.Windows.UI
                 // Draw ROI center mark (visual indicator for center-only scan mode).
                 DrawRoiCenterMark(pixels, w, h, overlay);
 
+                // Frame candidates: gray boxes where the decoder sees a code it has not read yet
+                DrawFrameCandidates(pixels, w, h, overlay);
+
                 // Draw barcode location polygons (non-AR mode)
                 if (overlay.LocationEnabled && overlay.Locations != null && !overlay.AREnabled)
                 {
                     foreach (var loc in overlay.Locations)
                     {
-                        DrawLine(pixels, w, h, loc.TopLeft, loc.TopRight, overlay.LocationColor, overlay.LocationLineWidth);
-                        DrawLine(pixels, w, h, loc.TopRight, loc.BottomRight, overlay.LocationColor, overlay.LocationLineWidth);
-                        DrawLine(pixels, w, h, loc.BottomRight, loc.BottomLeft, overlay.LocationColor, overlay.LocationLineWidth);
-                        DrawLine(pixels, w, h, loc.BottomLeft, loc.TopLeft, overlay.LocationColor, overlay.LocationLineWidth);
+                        DrawOutline(pixels, w, h, new[] { loc.TopLeft, loc.TopRight, loc.BottomRight, loc.BottomLeft },
+                            overlay.LocationColor, overlay.LocationLineWidth, overlay.LocationCornerRadius);
                     }
                 }
 
@@ -115,6 +116,8 @@ namespace Barkoder.Windows.UI
 
                     DrawAROverlays(pixels, w, h, overlay.AREntries, overlay.ARConfig);
                 }
+
+                DrawSceneMotion(pixels, w, h, overlay.SceneMotion);
             }
 
             // Copy pixels into the WriteableBitmap's buffer
@@ -129,10 +132,22 @@ namespace Barkoder.Windows.UI
         private static void DrawAROverlays(byte[] pixels, int w, int h,
             AROverlayEntry[] entries, AROverlayConfig config)
         {
-            foreach (var entry in entries)
+            foreach (var original in entries)
             {
+                // Not shown yet, or faded out
+                if (original.Alpha <= 0.01f)
+                    continue;
+
+                // While it appears, the whole box (line and header included) is drawn scaled about its centre
+                var entry = Zoomed(original);
+                float zoom = Math.Max(0.1f, original.Zoom);
+
                 var color = entry.IsSelected ? config.SelectedColor : config.NonSelectedColor;
-                var lineWidth = entry.IsSelected ? config.SelectedLineWidth : config.NonSelectedLineWidth;
+                // A code the decoder skipped on its last frame (ARConfig.ShowSkippedShade): an eighth darker (a far
+                // different colour flickered as boxes went from skipped to read and back), as Android
+                if (entry.Skipped)
+                    color = ((byte)(color.B * 0.875f), (byte)(color.G * 0.875f), (byte)(color.R * 0.875f), color.A);
+                var lineWidth = Math.Max(1, (int)MathF.Round((entry.IsSelected ? config.SelectedLineWidth : config.NonSelectedLineWidth) * zoom));
 
                 // Apply alpha fade
                 if (entry.Alpha < 1.0f)
@@ -143,18 +158,16 @@ namespace Barkoder.Windows.UI
                 if (config.LocationType == BarkoderARLocationType.None)
                     continue;
 
+                float radius = config.CornerRadius * zoom;
+
                 if (config.LocationType == BarkoderARLocationType.Tight && entry.HasPolygon &&
                     entry.P0 != null && entry.P1 != null && entry.P2 != null && entry.P3 != null)
                 {
-                    // Draw tight polygon
-                    DrawLine(pixels, w, h, entry.P0, entry.P1, color, lineWidth);
-                    DrawLine(pixels, w, h, entry.P1, entry.P2, color, lineWidth);
-                    DrawLine(pixels, w, h, entry.P2, entry.P3, color, lineWidth);
-                    DrawLine(pixels, w, h, entry.P3, entry.P0, color, lineWidth);
-
-                    // Fill with semi-transparent color (13 = ~5% of 255)
-                    var fillColor = (color.B, color.G, color.R, (byte)13);
-                    FillQuad(pixels, w, h, entry.P0, entry.P1, entry.P2, entry.P3, fillColor);
+                    // Draw tight polygon, filled with semi-transparent color (13 = ~5% of 255)
+                    var corners = new[] { entry.P0, entry.P1, entry.P2, entry.P3 };
+                    var outline = RoundedOutline(corners, radius);
+                    DrawClosedPath(pixels, w, h, outline, color, lineWidth);
+                    FillPolygon(pixels, w, h, outline, (color.B, color.G, color.R, (byte)(13 * entry.Alpha)));
                 }
                 else
                 {
@@ -166,11 +179,23 @@ namespace Barkoder.Windows.UI
 
                     if (rw <= 0 || rh <= 0) continue;
 
-                    DrawRect(pixels, w, h, rx, ry, rw, rh, color, lineWidth);
-
-                    // Semi-transparent fill
-                    var fillColor = (color.B, color.G, color.R, (byte)13);
-                    FillRect(pixels, w, h, rx, ry, rw, rh, fillColor);
+                    var fillColor = (color.B, color.G, color.R, (byte)(13 * entry.Alpha));
+                    if (radius <= 0)
+                    {
+                        DrawRect(pixels, w, h, rx, ry, rw, rh, color, lineWidth);
+                        FillRect(pixels, w, h, rx, ry, rw, rh, fillColor);
+                    }
+                    else
+                    {
+                        var corners = new[]
+                        {
+                            new Models.PointF(entry.Left, entry.Top), new Models.PointF(entry.Right, entry.Top),
+                            new Models.PointF(entry.Right, entry.Bottom), new Models.PointF(entry.Left, entry.Bottom)
+                        };
+                        var outline = RoundedOutline(corners, radius);
+                        DrawClosedPath(pixels, w, h, outline, color, lineWidth);
+                        FillPolygon(pixels, w, h, outline, fillColor);
+                    }
                 }
 
                 // Draw header along the top edge of the barcode
@@ -185,6 +210,144 @@ namespace Barkoder.Windows.UI
         }
 
         /// <summary>
+        /// The AR tracker's scene motion check (ARConfig.ShowSceneMotion): the 3 x 3 grid, an arrow per cell (image
+        /// motion x6; yellow while measured from the image, red when not), the dots carried by the motion, and the text.
+        /// </summary>
+        private static void DrawSceneMotion(byte[] pixels, int w, int h, SceneMotionOverlay? motion)
+        {
+            if (motion == null) return;
+            var gridColor = ((byte)255, (byte)255, (byte)255, (byte)70);
+            for (int i = 1; i < 3; i++)
+            {
+                DrawLine(pixels, w, h, new Models.PointF(w * i / 3f, 0), new Models.PointF(w * i / 3f, h - 1), gridColor, 1);
+                DrawLine(pixels, w, h, new Models.PointF(0, h * i / 3f), new Models.PointF(w - 1, h * i / 3f), gridColor, 1);
+            }
+            var arrowColor = motion.Tracking ? ((byte)0, (byte)220, (byte)255, (byte)255) : ((byte)40, (byte)40, (byte)230, (byte)255);
+            for (int c = 0; c < 9; c++)
+            {
+                var a = motion.Arrows;
+                var from = new Models.PointF(a[c * 4], a[c * 4 + 1]);
+                var to = new Models.PointF(a[c * 4 + 2], a[c * 4 + 3]);
+                DrawLine(pixels, w, h, from, to, arrowColor, 3);
+                FillRect(pixels, w, h, (int)to.X - 3, (int)to.Y - 3, 7, 7, arrowColor);
+            }
+            var dotColor = ((byte)255, (byte)255, (byte)0, (byte)255);
+            for (int i = 0; i < 9; i++)
+                FillRect(pixels, w, h, (int)motion.Dots[2 * i] - 4, (int)motion.Dots[2 * i + 1] - 4, 9, 9, dotColor);
+            var lines = (motion.Text ?? "").Split('\n');
+            const int scale = 2, lineH = 7 * scale + 6;
+            int boxW = Math.Min(w, lines.Max(l => l.Length) * 6 * scale + 16);
+            FillRect(pixels, w, h, 0, 0, boxW, lines.Length * lineH + 8, ((byte)0, (byte)0, (byte)0, (byte)150));
+            for (int i = 0; i < lines.Length; i++)
+                DrawSimpleText(pixels, w, h, 8, 6 + i * lineH, boxW - 16, 7 * scale, lines[i], ((byte)255, (byte)255, (byte)255, (byte)255));
+        }
+
+        /// <summary>
+        /// The entry with its box scaled by its Zoom about the box's centre (itself at zoom 1).
+        /// </summary>
+        private static AROverlayEntry Zoomed(AROverlayEntry e)
+        {
+            if (Math.Abs(e.Zoom - 1f) < 0.001f)
+                return e;
+
+            float cx = (e.Left + e.Right) / 2f, cy = (e.Top + e.Bottom) / 2f, z = e.Zoom;
+            Models.PointF? Scale(Models.PointF? p) => p == null ? null : new Models.PointF(cx + (p.X - cx) * z, cy + (p.Y - cy) * z);
+
+            return new AROverlayEntry
+            {
+                Left = cx + (e.Left - cx) * z,
+                Top = cy + (e.Top - cy) * z,
+                Right = cx + (e.Right - cx) * z,
+                Bottom = cy + (e.Bottom - cy) * z,
+                P0 = Scale(e.P0),
+                P1 = Scale(e.P1),
+                P2 = Scale(e.P2),
+                P3 = Scale(e.P3),
+                HasPolygon = e.HasPolygon,
+                IsSelected = e.IsSelected,
+                Alpha = e.Alpha,
+                Zoom = 1f,
+                HeaderText = e.HeaderText,
+                HeaderEdge = e.HeaderEdge,
+                Skipped = e.Skipped
+            };
+        }
+
+        /// <summary>
+        /// The frame candidates' gray boxes (Android: Color.GRAY), each with its opacity, rounded as the locations.
+        /// </summary>
+        private static void DrawFrameCandidates(byte[] pixels, int w, int h, OverlayData overlay)
+        {
+            if (overlay.FrameCandidates == null)
+                return;
+
+            foreach (var box in overlay.FrameCandidates)
+            {
+                if (box?.Points == null || box.Points.Length < 4 || box.Alpha <= 0f)
+                    continue;
+                var color = ((byte)0x88, (byte)0x88, (byte)0x88, (byte)Math.Round(255 * Math.Min(1f, box.Alpha)));
+                DrawOutline(pixels, w, h, box.Points, color, Math.Max(1, overlay.FrameCandidateLineWidth),
+                    overlay.LocationCornerRadius);
+            }
+        }
+
+        /// <summary>
+        /// Draw a closed outline through the corners, its corners rounded by radius (0: sharp), as Android's
+        /// CornerPathEffect: a side shorter than twice the radius gets a smaller one.
+        /// </summary>
+        private static void DrawOutline(byte[] pixels, int w, int h, Models.PointF[] corners,
+            (byte B, byte G, byte R, byte A) color, int thickness, float radius)
+        {
+            DrawClosedPath(pixels, w, h, RoundedOutline(corners, radius), color, thickness);
+        }
+
+        private static void DrawClosedPath(byte[] pixels, int w, int h, Models.PointF[] path,
+            (byte B, byte G, byte R, byte A) color, int thickness)
+        {
+            for (int i = 0; i < path.Length; i++)
+                DrawLine(pixels, w, h, path[i], path[(i + 1) % path.Length], color, thickness);
+        }
+
+        /// <summary>
+        /// The corners as a closed path, each corner replaced by a quadratic curve that starts and ends radius away
+        /// from it along its sides (the corners themselves when radius is 0).
+        /// </summary>
+        internal static Models.PointF[] RoundedOutline(Models.PointF[] corners, float radius)
+        {
+            int n = corners.Length;
+            if (radius <= 0 || n < 3)
+                return corners;
+
+            const int segments = 6;
+            var path = new List<Models.PointF>(n * (segments + 1));
+            for (int i = 0; i < n; i++)
+            {
+                var prev = corners[(i - 1 + n) % n];
+                var cur = corners[i];
+                var next = corners[(i + 1) % n];
+                float lenPrev = MathF.Sqrt((prev.X - cur.X) * (prev.X - cur.X) + (prev.Y - cur.Y) * (prev.Y - cur.Y));
+                float lenNext = MathF.Sqrt((next.X - cur.X) * (next.X - cur.X) + (next.Y - cur.Y) * (next.Y - cur.Y));
+                float r = MathF.Min(radius, MathF.Min(lenPrev, lenNext) / 2f);
+                if (r <= 0.5f || lenPrev <= 0 || lenNext <= 0)
+                {
+                    path.Add(cur);
+                    continue;
+                }
+
+                var a = new Models.PointF(cur.X + (prev.X - cur.X) * r / lenPrev, cur.Y + (prev.Y - cur.Y) * r / lenPrev);
+                var b = new Models.PointF(cur.X + (next.X - cur.X) * r / lenNext, cur.Y + (next.Y - cur.Y) * r / lenNext);
+                for (int k = 0; k <= segments; k++)
+                {
+                    float t = k / (float)segments, m = 1 - t;
+                    path.Add(new Models.PointF(
+                        m * m * a.X + 2 * m * t * cur.X + t * t * b.X,
+                        m * m * a.Y + 2 * m * t * cur.Y + t * t * b.Y));
+                }
+            }
+            return path.ToArray();
+        }
+
+        /// <summary>
         /// Draw the AR header bar along the top edge of the barcode location.
         /// The header follows the barcode orientation.
         /// </summary>
@@ -193,6 +356,8 @@ namespace Barkoder.Windows.UI
             (byte B, byte G, byte R, byte A) overlayColor)
         {
             var textColor = entry.IsSelected ? config.HeaderTextColorSelected : config.HeaderTextColorNonSelected;
+            if (entry.Alpha < 1.0f)
+                textColor = (textColor.B, textColor.G, textColor.R, (byte)(textColor.A * entry.Alpha));
             int headerH = (int)config.HeaderHeight;
 
             // Find the top edge based on location type
@@ -207,7 +372,7 @@ namespace Barkoder.Windows.UI
                     (entry.P2, entry.P3), (entry.P3, entry.P0)
                 };
 
-                // Top edge = edge with smallest average Y
+                // Top edge = edge with smallest average Y; with AR tracking the edge the box keeps (HeaderEdge)
                 int bestIdx = 0;
                 float bestAvgY = float.MaxValue;
                 for (int i = 0; i < edges.Length; i++)
@@ -219,6 +384,8 @@ namespace Barkoder.Windows.UI
                         bestIdx = i;
                     }
                 }
+                if (entry.HeaderEdge >= 0 && entry.HeaderEdge <= 3)
+                    bestIdx = entry.HeaderEdge;
 
                 // Ensure left-to-right ordering
                 var (ea, eb) = edges[bestIdx];
@@ -242,10 +409,17 @@ namespace Barkoder.Windows.UI
             float nx = -dy / edgeLen;
             float ny = dx / edgeLen;
 
-            // Ensure normal points upward (toward smaller Y)
+            // Ensure the normal points away from the box (up for its top edge; outwards for an edge it keeps as it turns)
+            float centerX = (entry.Left + entry.Right) / 2f;
             float centerY = (entry.Top + entry.Bottom) / 2f;
+            if (entry.HasPolygon && entry.P0 != null && entry.P1 != null && entry.P2 != null && entry.P3 != null)
+            {
+                centerX = (entry.P0.X + entry.P1.X + entry.P2.X + entry.P3.X) / 4f;
+                centerY = (entry.P0.Y + entry.P1.Y + entry.P2.Y + entry.P3.Y) / 4f;
+            }
+            float midX = (topLeft.X + topRight.X) / 2f;
             float midY = (topLeft.Y + topRight.Y) / 2f;
-            if (midY + ny > centerY) { nx = -nx; ny = -ny; }
+            if (nx * (midX - centerX) + ny * (midY - centerY) < 0) { nx = -nx; ny = -ny; }
 
             // Header quad corners: extend from top edge outward by headerH
             var h0 = new Models.PointF(topLeft.X, topLeft.Y);
@@ -256,10 +430,13 @@ namespace Barkoder.Windows.UI
             // Draw filled header background
             FillQuad(pixels, w, h, h0, h1, h2, h3, overlayColor);
 
-            // Draw text rotated along the top edge, centered in the header
-            // Direction along the edge (unit vector)
+            // Draw text rotated along the top edge, centered in the header (above the box, as Android). The glyphs stand
+            // on the box: their rows run towards it (down = -normal), and they read along the edge in the direction
+            // that keeps them upright (baseline and down a right-handed pair on the screen)
             float dirX = dx / edgeLen;
             float dirY = dy / edgeLen;
+            float downX = -nx, downY = -ny;
+            if (dirX * downY - dirY * downX < 0) { dirX = -dirX; dirY = -dirY; }
 
             // Scale: fit text height within headerH
             int scale = Math.Max(1, Math.Min(headerH / 7, 3));
@@ -278,19 +455,19 @@ namespace Barkoder.Windows.UI
 
             // Start position: center of the header midline, offset back by half the text width
             // Midline of header = top edge midpoint offset by half headerH along the normal
-            float midBaseX = topLeft.X + dirX * edgeLen / 2f + nx * headerH / 2f;
-            float midBaseY = topLeft.Y + dirY * edgeLen / 2f + ny * headerH / 2f;
+            float midBaseX = (topLeft.X + topRight.X) / 2f + nx * headerH / 2f;
+            float midBaseY = (topLeft.Y + topRight.Y) / 2f + ny * headerH / 2f;
 
-            // Move to start of text (back along edge by half text width, back along normal by half char height)
-            float startX = midBaseX - dirX * totalTextW / 2f - nx * charH / 2f;
-            float startY = midBaseY - dirY * totalTextW / 2f - ny * charH / 2f;
+            // Move to start of text (back along the baseline by half the text width, up by half the char height)
+            float startX = midBaseX - dirX * totalTextW / 2f - downX * charH / 2f;
+            float startY = midBaseY - dirY * totalTextW / 2f - downY * charH / 2f;
 
             // Draw each character rotated along the edge
             float curX = startX;
             float curY = startY;
             foreach (char ch in displayText)
             {
-                DrawCharRotated(pixels, w, h, curX, curY, ch, textColor, scale, dirX, dirY, nx, ny);
+                DrawCharRotated(pixels, w, h, curX, curY, ch, textColor, scale, dirX, dirY, downX, downY);
                 curX += dirX * charW;
                 curY += dirY * charW;
             }
@@ -555,20 +732,26 @@ namespace Barkoder.Windows.UI
             Models.PointF p0, Models.PointF p1, Models.PointF p2, Models.PointF p3,
             (byte B, byte G, byte R, byte A) color)
         {
-            // Simple scanline fill for a convex quad
-            float minY = Math.Min(Math.Min(p0.Y, p1.Y), Math.Min(p2.Y, p3.Y));
-            float maxY = Math.Max(Math.Max(p0.Y, p1.Y), Math.Max(p2.Y, p3.Y));
+            FillPolygon(pixels, w, h, new[] { p0, p1, p2, p3 }, color);
+        }
+
+        private static void FillPolygon(byte[] pixels, int w, int h, Models.PointF[] points,
+            (byte B, byte G, byte R, byte A) color)
+        {
+            // Simple scanline fill for a convex polygon
+            if (points.Length < 3 || color.A == 0) return;
+            float minY = points.Min(p => p.Y);
+            float maxY = points.Max(p => p.Y);
             int iy0 = Math.Max(0, (int)minY);
             int iy1 = Math.Min(h - 1, (int)maxY);
-
-            var points = new[] { p0, p1, p2, p3 };
-            var edges = new[] { (p0, p1), (p1, p2), (p2, p3), (p3, p0) };
 
             for (int y = iy0; y <= iy1; y++)
             {
                 float xMin = w, xMax = 0;
-                foreach (var (a, b) in edges)
+                for (int i = 0; i < points.Length; i++)
                 {
+                    var a = points[i];
+                    var b = points[(i + 1) % points.Length];
                     if ((a.Y <= y && b.Y > y) || (b.Y <= y && a.Y > y))
                     {
                         float t = (y - a.Y) / (b.Y - a.Y);
@@ -679,15 +862,16 @@ namespace Barkoder.Windows.UI
 
             DrawRoiCenterMark(pixels, w, h, overlay);
 
+            // Frame candidates: gray boxes where the decoder sees a code it has not read yet
+            DrawFrameCandidates(pixels, w, h, overlay);
+
             // Draw barcode location polygons (non-AR mode)
             if (overlay.LocationEnabled && overlay.Locations != null && !overlay.AREnabled)
             {
                 foreach (var loc in overlay.Locations)
                 {
-                    DrawLine(pixels, w, h, loc.TopLeft, loc.TopRight, overlay.LocationColor, overlay.LocationLineWidth);
-                    DrawLine(pixels, w, h, loc.TopRight, loc.BottomRight, overlay.LocationColor, overlay.LocationLineWidth);
-                    DrawLine(pixels, w, h, loc.BottomRight, loc.BottomLeft, overlay.LocationColor, overlay.LocationLineWidth);
-                    DrawLine(pixels, w, h, loc.BottomLeft, loc.TopLeft, overlay.LocationColor, overlay.LocationLineWidth);
+                    DrawOutline(pixels, w, h, new[] { loc.TopLeft, loc.TopRight, loc.BottomRight, loc.BottomLeft },
+                        overlay.LocationColor, overlay.LocationLineWidth, overlay.LocationCornerRadius);
                 }
             }
 
@@ -701,6 +885,19 @@ namespace Barkoder.Windows.UI
                 }
                 DrawAROverlays(pixels, w, h, overlay.AREntries, overlay.ARConfig);
             }
+
+            // The scan layout's label being collected (AR mode): its fields' outlines
+            if (overlay.ScanLayoutBoxes != null)
+            {
+                foreach (var box in overlay.ScanLayoutBoxes)
+                {
+                    if (box?.Points is { Length: >= 4 })
+                        DrawOutline(pixels, w, h, box.Points, box.Color, Math.Max(1, overlay.ScanLayoutLineWidth),
+                            overlay.ScanLayoutCornerRadius);
+                }
+            }
+
+            DrawSceneMotion(pixels, w, h, overlay.SceneMotion);
 
             return pixels;
         }

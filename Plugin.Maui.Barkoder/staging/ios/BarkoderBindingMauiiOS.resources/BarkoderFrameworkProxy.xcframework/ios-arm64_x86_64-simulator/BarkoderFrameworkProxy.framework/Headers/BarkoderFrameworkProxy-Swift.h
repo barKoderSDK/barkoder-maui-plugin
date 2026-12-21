@@ -309,6 +309,14 @@ typedef unsigned int swift_uint4  __attribute__((__ext_vector_type__(4)));
 #if defined(__OBJC__)
 
 @class NSString;
+/// The answer of an SDK call that gives back a number and an error text (the ML model calls).
+SWIFT_CLASS_NAMED("BKDCallResult")
+@interface BKDCallResult : NSObject
+@property (nonatomic) NSInteger result;
+@property (nonatomic, copy) NSString * _Nonnull error;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
 @class UIColor;
 @class DecoderConfig;
 SWIFT_CLASS_NAMED("BKDConfig")
@@ -536,11 +544,6 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 - (void)setDynamicExposureWithArg:(NSInteger)arg;
 - (UIImage * _Nullable)sadlImageFromExtra:(NSDictionary * _Nonnull)extra SWIFT_WARN_UNUSED_RESULT;
 - (void)setCentricFocusAndExposureWithArg:(BOOL)arg;
-- (void)setExposureCompensationSequenceWithArg:(NSArray<NSNumber *> * _Nonnull)arg;
-- (void)setResultConfirmationCountWithArg:(NSInteger)arg;
-- (void)setResultConfirmationMinDurationMsWithArg:(NSInteger)arg;
-- (void)setResultConfirmationTimeoutMsWithArg:(NSInteger)arg;
-- (void)setResultConfirmationResetOnNewBarcodeMsWithArg:(NSInteger)arg;
 - (void)setUPCEexpandToUPCAWithArg:(BOOL)arg;
 - (void)setUPCE1expandToUPCAWithArg:(BOOL)arg;
 - (void)setVideoStabilizationWithArg:(BOOL)arg;
@@ -580,10 +583,6 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 @property (nonatomic, readonly) NSInteger multicodeCachingDuration;
 @property (nonatomic, readonly) NSInteger maximumResultsCount;
 @property (nonatomic, readonly) NSInteger duplicatesDelayMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationCount;
-@property (nonatomic, readonly) NSInteger resultConfirmationMinDurationMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationTimeoutMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationResetOnNewBarcodeMs;
 @property (nonatomic, readonly) BOOL isImageResultEnabled;
 @property (nonatomic, readonly) BOOL isCloseSessionOnResultEnabled;
 @property (nonatomic, readonly) BOOL isLocationInImageResultEnabled;
@@ -597,6 +596,92 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 
 @interface BarkoderView (SWIFT_EXTENSION(BarkoderFrameworkProxy)) <BarkoderResultDelegate>
 - (void)scanningFinished:(NSArray<DecoderResult *> * _Nonnull)decoderResults thumbnails:(NSArray<UIImage *> * _Nullable)thumbnails image:(UIImage * _Nullable)image;
+@end
+
+@class ScanLayoutStatePayload;
+@class NSData;
+@interface BarkoderView (SWIFT_EXTENSION(BarkoderFrameworkProxy))
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeBarkoderConfig;
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeDecoderConfig;
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeARConfig;
+@property (nonatomic, copy) NSString * _Nonnull scanLayout;
+@property (nonatomic) NSInteger code128Deblur;
+@property (nonatomic) NSInteger frameRotation;
+@property (nonatomic) NSInteger qrDeblur;
+@property (nonatomic) NSInteger qrEffort;
+@property (nonatomic) NSInteger qrSmartGrid;
+@property (nonatomic) NSInteger datamatrixDeblur;
+@property (nonatomic) NSInteger datamatrixEffort;
+@property (nonatomic) NSInteger datamatrixSmartGrid;
+@property (nonatomic) NSInteger aztecDeblur;
+@property (nonatomic) NSInteger aztecSmartGrid;
+@property (nonatomic) NSInteger pdf417Deblur;
+@property (nonatomic) NSInteger pdf417Effort;
+@property (nonatomic, copy) NSArray<NSString *> * _Nonnull ocrTextLanguages;
+/// The decoder Config.decodingTimeoutMs: the time limit of one frame’s decoding in milliseconds; 0 (default) no limit.
+@property (nonatomic) NSInteger decodingTimeoutMs;
+/// The match filter is set (Android: BarkoderConfig.hasActiveMatchFilter, a filter that is not empty).
+@property (nonatomic, readonly) BOOL hasActiveMatchFilter;
+/// method: the SDK’s DecodingMethod (0 default, 1 segmented, 2 line, 3 line and segmented); 1D types only.
+- (void)setBarcodeTypeDecodingMethodWithBarcodeType:(BarcodeType)barcodeType method:(NSInteger)method;
+- (NSInteger)getBarcodeTypeDecodingMethodWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+/// Licensed, and the SDK’s type name, of a symbology (the MAUI sample’s self-test shows them).
+- (BOOL)isBarcodeTypeLicensedWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+- (NSString * _Nonnull)getBarcodeTypeNameWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+/// 0, or -1 for an option the SDK does not know.
+- (NSInteger)setCustomOptionStringWithOption:(NSString * _Nonnull)option value:(NSString * _Nonnull)value SWIFT_WARN_UNUSED_RESULT;
+- (NSString * _Nonnull)getCustomOptionStringWithOption:(NSString * _Nonnull)option SWIFT_WARN_UNUSED_RESULT;
+- (NSInteger)getCustomOptionWithOption:(NSString * _Nonnull)option SWIFT_WARN_UNUSED_RESULT;
+- (void)resetScanLayout;
+- (void)acceptScanLayout;
+/// frame: x, y, width, height in points, or nil for the SDK’s place. Every nil keeps the SDK’s look.
+- (void)configureScanLayoutButtonsWithVisible:(BOOL)visible frame:(NSArray<NSNumber *> * _Nullable)frame resetTitle:(NSString * _Nullable)resetTitle acceptTitle:(NSString * _Nullable)acceptTitle resetIcon:(UIImage * _Nullable)resetIcon acceptIcon:(UIImage * _Nullable)acceptIcon titleColor:(UIColor * _Nullable)titleColor resetColor:(UIColor * _Nullable)resetColor acceptColorWaiting:(UIColor * _Nullable)acceptColorWaiting acceptColorRequired:(UIColor * _Nullable)acceptColorRequired acceptColorComplete:(UIColor * _Nullable)acceptColorComplete cornerRadius:(NSNumber * _Nullable)cornerRadius onStateChanged:(void (^ _Nullable)(ScanLayoutStatePayload * _Nonnull))onStateChanged;
+@property (nonatomic) NSInteger roiExposureMetering;
+- (void)setExposureCompensationSequenceWithValues:(NSArray<NSNumber *> * _Nonnull)values;
+@property (nonatomic) float locationCornerRadius;
+@property (nonatomic) BOOL showFrameCandidates;
+@property (nonatomic) NSInteger resultConfirmationCount;
+@property (nonatomic) NSInteger resultConfirmationMinDurationMs;
+@property (nonatomic) NSInteger resultConfirmationTimeoutMs;
+@property (nonatomic) NSInteger resultConfirmationResetOnNewBarcodeMs;
+@property (nonatomic) float arLocationTransitionAcceleration;
+@property (nonatomic) float arLocationTransitionDeceleration;
+@property (nonatomic) BOOL arUseGyroscope;
+@property (nonatomic) BOOL arHideOutsideScanArea;
+@property (nonatomic) BOOL arSkipTrackedRegions;
+@property (nonatomic) NSInteger arSkipRefreshMs;
+@property (nonatomic) NSInteger arSkipMaxResults;
+@property (nonatomic) float arSkipMaxSpeedPercent;
+@property (nonatomic) BOOL arSkipLookWhileMoving;
+@property (nonatomic) BOOL arShowSkippedShade;
+@property (nonatomic) NSInteger arAppearDurationMs;
+@property (nonatomic) NSInteger arAppearStartPercent;
+@property (nonatomic) NSInteger arAppearCurve;
+@property (nonatomic) float arCornerRadius;
+@property (nonatomic) float arRevealMaxSpeedPercent;
+@property (nonatomic) float arGlideMaxJump;
+@property (nonatomic) NSInteger arPredictionMaxMs;
+@property (nonatomic) NSInteger arDecodingTimeoutMs;
+@property (nonatomic) BOOL arScanLayoutAutoAccept;
+@property (nonatomic) BOOL arScanLayoutTextInside;
+/// option: the SDK’s GlobalOption value (0 SetMaximumThreads … 11 SetMaximumTotalThreads).
++ (NSInteger)setGlobalOptionWithOption:(NSInteger)option value:(NSInteger)value SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getGlobalOptionWithOption:(NSInteger)option SWIFT_WARN_UNUSED_RESULT;
+/// What BarkoderConfig.autoBoostEnabled sets: the global custom option auto_boost.
++ (void)setAutoBoostEnabledWithEnabled:(BOOL)enabled;
++ (BOOL)isAutoBoostEnabled SWIFT_WARN_UNUSED_RESULT;
++ (NSArray<NSString *> * _Nonnull)getAvailableTextLanguages SWIFT_WARN_UNUSED_RESULT;
+/// An empty string when the SDK can use the layout, else what is wrong with it.
++ (NSString * _Nonnull)checkScanLayoutWithLayout:(NSString * _Nonnull)layout SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelFileWithType:(NSInteger)type path:(NSString * _Nonnull)path name:(NSString * _Nullable)name SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelDataWithType:(NSInteger)type data:(NSData * _Nonnull)data name:(NSString * _Nullable)name SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelFolderWithType:(NSInteger)type path:(NSString * _Nonnull)path SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)setMLModelWithType:(NSInteger)type index:(NSInteger)index SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)setMLModelByNameWithType:(NSInteger)type name:(NSString * _Nonnull)name SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getMLModelCountWithType:(NSInteger)type SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getMLModelWithType:(NSInteger)type SWIFT_WARN_UNUSED_RESULT;
+/// The model’s information as JSON (as the Android SDK gives it), or “” for a wrong index.
++ (NSString * _Nonnull)getMLModelInfoWithType:(NSInteger)type index:(NSInteger)index SWIFT_WARN_UNUSED_RESULT;
 @end
 
 SWIFT_CLASS_NAMED("DatamatrixConfig")
@@ -617,6 +702,19 @@ SWIFT_CLASS_NAMED("DecoderPayload")
 @property (nonatomic, copy) NSString * _Nonnull documentImageInBase64;
 @property (nonatomic, copy) NSString * _Nonnull signatureImageInBase64;
 @property (nonatomic, copy) NSString * _Nonnull pictureImageInBase64;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+/// Where a scan layout stands (BarkoderScanLayoutState), with the label’s corners for C#.
+SWIFT_CLASS_NAMED("ScanLayoutStatePayload")
+@interface ScanLayoutStatePayload : NSObject
+@property (nonatomic) NSInteger acceptState;
+@property (nonatomic) BOOL canReset;
+@property (nonatomic) NSInteger fieldsRead;
+@property (nonatomic) NSInteger fieldCount;
+@property (nonatomic, copy) NSArray<NSString *> * _Nonnull missing;
+@property (nonatomic, strong) DecoderResult * _Nullable label;
+@property (nonatomic, copy) NSArray<NSValue *> * _Nonnull labelLocation;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -945,6 +1043,14 @@ typedef unsigned int swift_uint4  __attribute__((__ext_vector_type__(4)));
 #if defined(__OBJC__)
 
 @class NSString;
+/// The answer of an SDK call that gives back a number and an error text (the ML model calls).
+SWIFT_CLASS_NAMED("BKDCallResult")
+@interface BKDCallResult : NSObject
+@property (nonatomic) NSInteger result;
+@property (nonatomic, copy) NSString * _Nonnull error;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
 @class UIColor;
 @class DecoderConfig;
 SWIFT_CLASS_NAMED("BKDConfig")
@@ -1172,11 +1278,6 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 - (void)setDynamicExposureWithArg:(NSInteger)arg;
 - (UIImage * _Nullable)sadlImageFromExtra:(NSDictionary * _Nonnull)extra SWIFT_WARN_UNUSED_RESULT;
 - (void)setCentricFocusAndExposureWithArg:(BOOL)arg;
-- (void)setExposureCompensationSequenceWithArg:(NSArray<NSNumber *> * _Nonnull)arg;
-- (void)setResultConfirmationCountWithArg:(NSInteger)arg;
-- (void)setResultConfirmationMinDurationMsWithArg:(NSInteger)arg;
-- (void)setResultConfirmationTimeoutMsWithArg:(NSInteger)arg;
-- (void)setResultConfirmationResetOnNewBarcodeMsWithArg:(NSInteger)arg;
 - (void)setUPCEexpandToUPCAWithArg:(BOOL)arg;
 - (void)setUPCE1expandToUPCAWithArg:(BOOL)arg;
 - (void)setVideoStabilizationWithArg:(BOOL)arg;
@@ -1216,10 +1317,6 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 @property (nonatomic, readonly) NSInteger multicodeCachingDuration;
 @property (nonatomic, readonly) NSInteger maximumResultsCount;
 @property (nonatomic, readonly) NSInteger duplicatesDelayMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationCount;
-@property (nonatomic, readonly) NSInteger resultConfirmationMinDurationMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationTimeoutMs;
-@property (nonatomic, readonly) NSInteger resultConfirmationResetOnNewBarcodeMs;
 @property (nonatomic, readonly) BOOL isImageResultEnabled;
 @property (nonatomic, readonly) BOOL isCloseSessionOnResultEnabled;
 @property (nonatomic, readonly) BOOL isLocationInImageResultEnabled;
@@ -1233,6 +1330,92 @@ SWIFT_CLASS_NAMED("BarkoderProxy")
 
 @interface BarkoderView (SWIFT_EXTENSION(BarkoderFrameworkProxy)) <BarkoderResultDelegate>
 - (void)scanningFinished:(NSArray<DecoderResult *> * _Nonnull)decoderResults thumbnails:(NSArray<UIImage *> * _Nullable)thumbnails image:(UIImage * _Nullable)image;
+@end
+
+@class ScanLayoutStatePayload;
+@class NSData;
+@interface BarkoderView (SWIFT_EXTENSION(BarkoderFrameworkProxy))
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeBarkoderConfig;
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeDecoderConfig;
+@property (nonatomic, readonly, strong) NSObject * _Nullable nativeARConfig;
+@property (nonatomic, copy) NSString * _Nonnull scanLayout;
+@property (nonatomic) NSInteger code128Deblur;
+@property (nonatomic) NSInteger frameRotation;
+@property (nonatomic) NSInteger qrDeblur;
+@property (nonatomic) NSInteger qrEffort;
+@property (nonatomic) NSInteger qrSmartGrid;
+@property (nonatomic) NSInteger datamatrixDeblur;
+@property (nonatomic) NSInteger datamatrixEffort;
+@property (nonatomic) NSInteger datamatrixSmartGrid;
+@property (nonatomic) NSInteger aztecDeblur;
+@property (nonatomic) NSInteger aztecSmartGrid;
+@property (nonatomic) NSInteger pdf417Deblur;
+@property (nonatomic) NSInteger pdf417Effort;
+@property (nonatomic, copy) NSArray<NSString *> * _Nonnull ocrTextLanguages;
+/// The decoder Config.decodingTimeoutMs: the time limit of one frame’s decoding in milliseconds; 0 (default) no limit.
+@property (nonatomic) NSInteger decodingTimeoutMs;
+/// The match filter is set (Android: BarkoderConfig.hasActiveMatchFilter, a filter that is not empty).
+@property (nonatomic, readonly) BOOL hasActiveMatchFilter;
+/// method: the SDK’s DecodingMethod (0 default, 1 segmented, 2 line, 3 line and segmented); 1D types only.
+- (void)setBarcodeTypeDecodingMethodWithBarcodeType:(BarcodeType)barcodeType method:(NSInteger)method;
+- (NSInteger)getBarcodeTypeDecodingMethodWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+/// Licensed, and the SDK’s type name, of a symbology (the MAUI sample’s self-test shows them).
+- (BOOL)isBarcodeTypeLicensedWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+- (NSString * _Nonnull)getBarcodeTypeNameWithBarcodeType:(BarcodeType)barcodeType SWIFT_WARN_UNUSED_RESULT;
+/// 0, or -1 for an option the SDK does not know.
+- (NSInteger)setCustomOptionStringWithOption:(NSString * _Nonnull)option value:(NSString * _Nonnull)value SWIFT_WARN_UNUSED_RESULT;
+- (NSString * _Nonnull)getCustomOptionStringWithOption:(NSString * _Nonnull)option SWIFT_WARN_UNUSED_RESULT;
+- (NSInteger)getCustomOptionWithOption:(NSString * _Nonnull)option SWIFT_WARN_UNUSED_RESULT;
+- (void)resetScanLayout;
+- (void)acceptScanLayout;
+/// frame: x, y, width, height in points, or nil for the SDK’s place. Every nil keeps the SDK’s look.
+- (void)configureScanLayoutButtonsWithVisible:(BOOL)visible frame:(NSArray<NSNumber *> * _Nullable)frame resetTitle:(NSString * _Nullable)resetTitle acceptTitle:(NSString * _Nullable)acceptTitle resetIcon:(UIImage * _Nullable)resetIcon acceptIcon:(UIImage * _Nullable)acceptIcon titleColor:(UIColor * _Nullable)titleColor resetColor:(UIColor * _Nullable)resetColor acceptColorWaiting:(UIColor * _Nullable)acceptColorWaiting acceptColorRequired:(UIColor * _Nullable)acceptColorRequired acceptColorComplete:(UIColor * _Nullable)acceptColorComplete cornerRadius:(NSNumber * _Nullable)cornerRadius onStateChanged:(void (^ _Nullable)(ScanLayoutStatePayload * _Nonnull))onStateChanged;
+@property (nonatomic) NSInteger roiExposureMetering;
+- (void)setExposureCompensationSequenceWithValues:(NSArray<NSNumber *> * _Nonnull)values;
+@property (nonatomic) float locationCornerRadius;
+@property (nonatomic) BOOL showFrameCandidates;
+@property (nonatomic) NSInteger resultConfirmationCount;
+@property (nonatomic) NSInteger resultConfirmationMinDurationMs;
+@property (nonatomic) NSInteger resultConfirmationTimeoutMs;
+@property (nonatomic) NSInteger resultConfirmationResetOnNewBarcodeMs;
+@property (nonatomic) float arLocationTransitionAcceleration;
+@property (nonatomic) float arLocationTransitionDeceleration;
+@property (nonatomic) BOOL arUseGyroscope;
+@property (nonatomic) BOOL arHideOutsideScanArea;
+@property (nonatomic) BOOL arSkipTrackedRegions;
+@property (nonatomic) NSInteger arSkipRefreshMs;
+@property (nonatomic) NSInteger arSkipMaxResults;
+@property (nonatomic) float arSkipMaxSpeedPercent;
+@property (nonatomic) BOOL arSkipLookWhileMoving;
+@property (nonatomic) BOOL arShowSkippedShade;
+@property (nonatomic) NSInteger arAppearDurationMs;
+@property (nonatomic) NSInteger arAppearStartPercent;
+@property (nonatomic) NSInteger arAppearCurve;
+@property (nonatomic) float arCornerRadius;
+@property (nonatomic) float arRevealMaxSpeedPercent;
+@property (nonatomic) float arGlideMaxJump;
+@property (nonatomic) NSInteger arPredictionMaxMs;
+@property (nonatomic) NSInteger arDecodingTimeoutMs;
+@property (nonatomic) BOOL arScanLayoutAutoAccept;
+@property (nonatomic) BOOL arScanLayoutTextInside;
+/// option: the SDK’s GlobalOption value (0 SetMaximumThreads … 11 SetMaximumTotalThreads).
++ (NSInteger)setGlobalOptionWithOption:(NSInteger)option value:(NSInteger)value SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getGlobalOptionWithOption:(NSInteger)option SWIFT_WARN_UNUSED_RESULT;
+/// What BarkoderConfig.autoBoostEnabled sets: the global custom option auto_boost.
++ (void)setAutoBoostEnabledWithEnabled:(BOOL)enabled;
++ (BOOL)isAutoBoostEnabled SWIFT_WARN_UNUSED_RESULT;
++ (NSArray<NSString *> * _Nonnull)getAvailableTextLanguages SWIFT_WARN_UNUSED_RESULT;
+/// An empty string when the SDK can use the layout, else what is wrong with it.
++ (NSString * _Nonnull)checkScanLayoutWithLayout:(NSString * _Nonnull)layout SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelFileWithType:(NSInteger)type path:(NSString * _Nonnull)path name:(NSString * _Nullable)name SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelDataWithType:(NSInteger)type data:(NSData * _Nonnull)data name:(NSString * _Nullable)name SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)addMLModelFolderWithType:(NSInteger)type path:(NSString * _Nonnull)path SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)setMLModelWithType:(NSInteger)type index:(NSInteger)index SWIFT_WARN_UNUSED_RESULT;
++ (BKDCallResult * _Nonnull)setMLModelByNameWithType:(NSInteger)type name:(NSString * _Nonnull)name SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getMLModelCountWithType:(NSInteger)type SWIFT_WARN_UNUSED_RESULT;
++ (NSInteger)getMLModelWithType:(NSInteger)type SWIFT_WARN_UNUSED_RESULT;
+/// The model’s information as JSON (as the Android SDK gives it), or “” for a wrong index.
++ (NSString * _Nonnull)getMLModelInfoWithType:(NSInteger)type index:(NSInteger)index SWIFT_WARN_UNUSED_RESULT;
 @end
 
 SWIFT_CLASS_NAMED("DatamatrixConfig")
@@ -1253,6 +1436,19 @@ SWIFT_CLASS_NAMED("DecoderPayload")
 @property (nonatomic, copy) NSString * _Nonnull documentImageInBase64;
 @property (nonatomic, copy) NSString * _Nonnull signatureImageInBase64;
 @property (nonatomic, copy) NSString * _Nonnull pictureImageInBase64;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+/// Where a scan layout stands (BarkoderScanLayoutState), with the label’s corners for C#.
+SWIFT_CLASS_NAMED("ScanLayoutStatePayload")
+@interface ScanLayoutStatePayload : NSObject
+@property (nonatomic) NSInteger acceptState;
+@property (nonatomic) BOOL canReset;
+@property (nonatomic) NSInteger fieldsRead;
+@property (nonatomic) NSInteger fieldCount;
+@property (nonatomic, copy) NSArray<NSString *> * _Nonnull missing;
+@property (nonatomic, strong) DecoderResult * _Nullable label;
+@property (nonatomic, copy) NSArray<NSValue *> * _Nonnull labelLocation;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 

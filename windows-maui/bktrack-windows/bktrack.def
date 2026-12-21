@@ -1,0 +1,21 @@
+; The bktrack C API (bktrack.h): the only symbols bktrack.dll exports
+LIBRARY bktrack
+EXPORTS
+    bkt_version
+    bkt_default_params
+    bkt_create
+    bkt_destroy
+    bkt_set_params
+    bkt_reset
+    bkt_mark_discontinuity
+    bkt_push_frame
+    bkt_copy_last_pushed
+    bkt_step
+    bkt_add_detections
+    bkt_copy_snapshot
+    bkt_corners_at
+    bkt_skip_regions
+    bkt_set_decode_region
+    bkt_take_expired
+    bkt_get_scene_motion
+    bkt_get_stats

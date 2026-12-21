@@ -6,7 +6,7 @@
 	<dict>
 		<key>Headers/BarkoderFrameworkProxy-Swift.h</key>
 		<data>
-		dAA4Y0jAQ+oQL14q0FtgSNlkKBU=
+		OBRZiNLn0ooc6mtXfv/OjqIN+is=
 		</data>
 		<key>Headers/BarkoderFrameworkProxy.h</key>
 		<data>
@@ -18,51 +18,51 @@
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo</key>
 		<data>
-		QWrENNvYWuZ56dKqJZylSn/AW18=
+		KMurFck0Ykvd0TyWlMsMS0Z4pY4=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo</key>
 		<data>
-		XFXSMPJ6wK7IQ08T8fpkDFIquqQ=
+		2I+DoM+vdSiKttfZCbdJ+Ak54eM=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		BzC2FrFD2c15ZkfFXr5eR32m4GU=
+		xOP5nPr5NpzVhGmrWFPb/6CcDE4=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		q6SgckQx6bf1QhMWnNwsjLy140Q=
+		MJmAYmJ2WQrJSEHLSxRj+JQiKqw=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		4sTi228pF4MFed9ILkPWIRS34eo=
+		igQMSIleGV4eE126CIzNFmHrkiY=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		q6SgckQx6bf1QhMWnNwsjLy140Q=
+		MJmAYmJ2WQrJSEHLSxRj+JQiKqw=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		dqMWiwdAiQPYgIX1PHV3Sr06ndQ=
+		zgcAuzgXbFg8CGvaMKfVifCqTB8=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		BzC2FrFD2c15ZkfFXr5eR32m4GU=
+		xOP5nPr5NpzVhGmrWFPb/6CcDE4=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		WRDw/bnAHOa71USW0ubSQ+eXgQM=
+		yY+Br6rYNHSogyF/UhSRCr2IpZw=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		/zTTWvb66hjb/XrLlADh9QfrCao=
+		C0l/UN6/jZwHiOh/ElD7Q4PHUlw=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		WRDw/bnAHOa71USW0ubSQ+eXgQM=
+		yY+Br6rYNHSogyF/UhSRCr2IpZw=
 		</data>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		+X5oabJ8rCNjEcQW6yFMuyGWVDU=
+		G7Pq6gYUo/u3UnjDrm6ty9IW2VY=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -75,7 +75,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ROCVvII5y0D9whGY9v4GIakVK5bE7AMtqxFOnM0kDkk=
+			wh3aFkch0pwy24uEfgv4wBkgIJDasgdMSwlN5o+ttrM=
 			</data>
 		</dict>
 		<key>Headers/BarkoderFrameworkProxy.h</key>
@@ -89,84 +89,84 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			6C0vmqvVvx44OkXpUTiDiU7jHjnr/9G00oZhY0rUn4s=
+			o83jUWAwTMKBO3a6qhCjksaw9FQiaP59T+A9j6uytJY=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			WGgYRIRRfCUPiune/Jrw15V7lMxpJI60E1ea+guf0Qg=
+			SM5/0EhOhwxyQhcOLRZJhLLmQ3h4npSn3N1UYvSi6bw=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			DbjYeWMWqmxMMPV0F8e4qCv2usbUElCP6bIpTG8vBxE=
+			965YALJolggN4qcz2+RE9usJGOvmiEB8q6BEphZgypY=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			o3WTW3l+Pkuz30bCGM/gyYL8FmebLtLQ3bW6prO4Gy8=
+			PGvpKpJ8s1rp9f/YuXn9C2GS/D+RJfhpyL8xdV2kCXM=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			8xSCDRrsIYff9gyPmz3t9H+SJCfskt4gxWX7HKiBo+w=
+			ZpPny79zuBwe57vvMyJLL+9C2X7RDTFztsGyObQyfw4=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			o3WTW3l+Pkuz30bCGM/gyYL8FmebLtLQ3bW6prO4Gy8=
+			PGvpKpJ8s1rp9f/YuXn9C2GS/D+RJfhpyL8xdV2kCXM=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ukRAjUs4OXrOEc5Gv7DlgJhGTWacLW3EsyOLZ9NSqa4=
+			MTrIMNH8SjnumRvbgzVX2S6wA0tlyeNV1AvC8lo9fKM=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			DbjYeWMWqmxMMPV0F8e4qCv2usbUElCP6bIpTG8vBxE=
+			965YALJolggN4qcz2+RE9usJGOvmiEB8q6BEphZgypY=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			3A8WQIhHlJfzsESEqo57Hqoxq+EiSAl98643UAF5Hi8=
+			4uP2NTpTdjeeEgT03Mo6viyFf43uHo73F45QKIrMdK4=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			oJIX9u2HQr7SNPbgxzEW2ips9XfNA6ibsJX2xJUXbjA=
+			+LoUVGeuQCX4FHsxmsDbJj9Zv+vmL1n2kU9heJ05ur0=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			3A8WQIhHlJfzsESEqo57Hqoxq+EiSAl98643UAF5Hi8=
+			4uP2NTpTdjeeEgT03Mo6viyFf43uHo73F45QKIrMdK4=
 			</data>
 		</dict>
 		<key>Modules/BarkoderFrameworkProxy.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			fjvHsl+bzKoz/Jg2o/r1tuU9V46eQPcjsXMwYbxVG8A=
+			QG0+CV/rYAzJS/r1ansoJBKU507wU2S/+JT34hTCGcw=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

@@ -57,4 +57,19 @@ namespace Plugin.Maui.Barkoder.Handlers
             Y = y;
         }
     }
+
+    /// <summary>
+    /// Where a scan layout stands (BarkoderView.ScanLayoutStateChanged): how many of its fields are read, which are
+    /// still missing, and whether it can be accepted or reset.
+    /// </summary>
+    public class ScanLayoutState
+    {
+        public Plugin.Maui.Barkoder.Enums.ScanLayoutAcceptState AcceptState { get; set; }
+        public bool CanReset { get; set; }
+        public int FieldsRead { get; set; }
+        public int FieldCount { get; set; }
+        public List<string> Missing { get; set; } = new();
+        /// <summary>The layout's result so far; null before anything is read.</summary>
+        public BarcodeResult? Label { get; set; }
+    }
 }

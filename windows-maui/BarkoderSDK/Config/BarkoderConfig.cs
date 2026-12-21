@@ -31,6 +31,13 @@ namespace Barkoder.Windows.Config
         public bool CloseSessionOnResultEnabled { get; set; } = true;
 
         /// <summary>
+        /// AR scanning: an AR mode set and CloseSessionOnResultEnabled off (as Android isARScanningModeEnabled: with
+        /// the session closing on the first result, scanning goes the normal way).
+        /// </summary>
+        internal bool IsARScanningModeEnabled =>
+            ARConfig.ARMode != Models.BarkoderARMode.Off && !CloseSessionOnResultEnabled;
+
+        /// <summary>
         /// Play a beep sound on successful decode.
         /// </summary>
         public bool BeepOnSuccessEnabled { get; set; } = true;
@@ -163,6 +170,50 @@ namespace Barkoder.Windows.Config
         /// Whether to include barcode location overlay in the result image.
         /// </summary>
         public bool LocationInImageResultEnabled { get; set; } = false;
+
+        /// <summary>
+        /// Corner radius of the barcode location outline on the preview, in frame pixels (0: sharp). Default: 4.
+        /// A side shorter than twice the radius gets a smaller one.
+        /// </summary>
+        public float LocationCornerRadius { get; set; } = 4.0f;
+
+        // ---- Result Confirmation ----
+
+        /// <summary>
+        /// How many times the same barcode must be decoded before it is returned. Default: 1 (no confirmation).
+        /// </summary>
+        public int ResultConfirmationCount { get; set; } = 1;
+
+        /// <summary>
+        /// How long (ms) a barcode must stay in view, from its first decode, before it is returned. Default: 0.
+        /// </summary>
+        public int ResultConfirmationMinDurationMs { get; set; } = 0;
+
+        /// <summary>
+        /// A barcode not decoded for longer than this (ms) starts its confirmation again; 0 or less: never. Default: 1000.
+        /// </summary>
+        public int ResultConfirmationTimeoutMs { get; set; } = 1000;
+
+        /// <summary>
+        /// A barcode not confirmed yet that has not been decoded for this long (ms) while other barcodes are
+        /// starts its confirmation again (the user moved on); 0 or less: never. Default: 0.
+        /// </summary>
+        public int ResultConfirmationResetOnNewBarcodeMs { get; set; } = 0;
+
+        /// <summary>
+        /// Whether a match filter is in use (Android BarkoderConfig.hasActiveMatchFilter): DecoderConfig.MatchFilter
+        /// names at least one value.
+        /// </summary>
+        public bool HasActiveMatchFilter => Decoder.BarcodeDecoder.HasMatchFilter(DecoderConfig.MatchFilter);
+
+        /// <summary>
+        /// Turns on the decoder's candidate detection (custom option "candidate_detect"): the decoder follows the codes
+        /// its locator sees but nothing read. BarkoderView draws a gray box on a candidate once it is stable or boosted,
+        /// "the SDK sees a code here and keeps trying", and BarkoderView.GetFrameCandidates gives the newest decoded
+        /// frame's list. Auto boost computes them too, but they are drawn only with this on. They change no read.
+        /// Default: false.
+        /// </summary>
+        public bool FrameCandidatesEnabled { get; set; } = false;
 
         // ---- Result Image ----
 

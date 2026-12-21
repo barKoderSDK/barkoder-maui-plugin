@@ -598,22 +598,6 @@ namespace Barkoder.Xamarin
         [Export("duplicatesDelayMs")]
         nint DuplicatesDelayMs { get; }
 
-        // @property (readonly, nonatomic) NSInteger resultConfirmationCount;
-        [Export("resultConfirmationCount")]
-        nint ResultConfirmationCount { get; }
-
-        // @property (readonly, nonatomic) NSInteger resultConfirmationMinDurationMs;
-        [Export("resultConfirmationMinDurationMs")]
-        nint ResultConfirmationMinDurationMs { get; }
-
-        // @property (readonly, nonatomic) NSInteger resultConfirmationTimeoutMs;
-        [Export("resultConfirmationTimeoutMs")]
-        nint ResultConfirmationTimeoutMs { get; }
-
-        // @property (readonly, nonatomic) NSInteger resultConfirmationResetOnNewBarcodeMs;
-        [Export("resultConfirmationResetOnNewBarcodeMs")]
-        nint ResultConfirmationResetOnNewBarcodeMs { get; }
-
         // @property (readonly, nonatomic) BOOL isImageResultEnabled;
         [Export("isImageResultEnabled")]
         bool IsImageResultEnabled { get; }
@@ -682,22 +666,6 @@ namespace Barkoder.Xamarin
         [Export("setCentricFocusAndExposureWithArg:")]
         void SetCentricFocusAndExposure(bool arg);
 
-        // -(void)setExposureCompensationSequenceWithArg:(NSArray<NSNumber *> * _Nonnull)arg;
-        [Export("setExposureCompensationSequenceWithArg:")]
-        void SetExposureCompensationSequence(NSNumber[] arg);
-
-        [Export("setResultConfirmationCountWithArg:")]
-        void SetResultConfirmationCount(nint arg);
-
-        [Export("setResultConfirmationMinDurationMsWithArg:")]
-        void SetResultConfirmationMinDurationMs(nint arg);
-
-        [Export("setResultConfirmationTimeoutMsWithArg:")]
-        void SetResultConfirmationTimeoutMs(nint arg);
-
-        [Export("setResultConfirmationResetOnNewBarcodeMsWithArg:")]
-        void SetResultConfirmationResetOnNewBarcodeMs(nint arg);
-
         [Export("setUPCEexpandToUPCAWithArg:")]
         void SetUPCEexpandToUPCA(bool arg);
 
@@ -716,6 +684,295 @@ namespace Barkoder.Xamarin
         [Export("setCameraByIdWithArg:")]
         void SetCameraById(string arg);
 
+        // ===== SDK 2.0 (barKoder MAUI 1.7.3): the proxy's "SDK 2.0" extension =====
+
+        // The SDK's own BarkoderConfig, Config and BarkoderARConfig, to read their values by key (ValueForKey)
+        [NullAllowed, Export("nativeBarkoderConfig")]
+        NSObject NativeBarkoderConfig { get; }
+
+        [NullAllowed, Export("nativeDecoderConfig")]
+        NSObject NativeDecoderConfig { get; }
+
+        [NullAllowed, Export("nativeARConfig")]
+        NSObject NativeARConfig { get; }
+
+        // Decoder settings
+        [Export("scanLayout")]
+        string ScanLayout { get; set; }
+
+        [Export("code128Deblur")]
+        nint Code128Deblur { get; set; }
+
+        [Export("frameRotation")]
+        nint FrameRotation { get; set; }
+
+        [Export("qrDeblur")]
+        nint QRDeblur { get; set; }
+
+        [Export("qrEffort")]
+        nint QREffort { get; set; }
+
+        [Export("qrSmartGrid")]
+        nint QRSmartGrid { get; set; }
+
+        [Export("datamatrixDeblur")]
+        nint DatamatrixDeblur { get; set; }
+
+        [Export("datamatrixEffort")]
+        nint DatamatrixEffort { get; set; }
+
+        [Export("datamatrixSmartGrid")]
+        nint DatamatrixSmartGrid { get; set; }
+
+        [Export("aztecDeblur")]
+        nint AztecDeblur { get; set; }
+
+        [Export("aztecSmartGrid")]
+        nint AztecSmartGrid { get; set; }
+
+        [Export("pdf417Deblur")]
+        nint PDF417Deblur { get; set; }
+
+        [Export("pdf417Effort")]
+        nint PDF417Effort { get; set; }
+
+        [Export("ocrTextLanguages", ArgumentSemantic.Copy)]
+        string[] OCRTextLanguages { get; set; }
+
+        // The decoder Config.decodingTimeoutMs (0: no limit)
+        [Export("decodingTimeoutMs")]
+        nint DecodingTimeoutMs { get; set; }
+
+        [Export("hasActiveMatchFilter")]
+        bool HasActiveMatchFilter { get; }
+
+        // method: the SDK's DecodingMethod, 0 default, 1 segmented, 2 line, 3 line and segmented
+        [Export("setBarcodeTypeDecodingMethodWithBarcodeType:method:")]
+        void SetBarcodeTypeDecodingMethod(BarcodeType barcodeType, nint method);
+
+        [Export("getBarcodeTypeDecodingMethodWithBarcodeType:")]
+        nint GetBarcodeTypeDecodingMethod(BarcodeType barcodeType);
+
+        [Export("isBarcodeTypeLicensedWithBarcodeType:")]
+        bool IsBarcodeTypeLicensed(BarcodeType barcodeType);
+
+        [Export("getBarcodeTypeNameWithBarcodeType:")]
+        string GetBarcodeTypeName(BarcodeType barcodeType);
+
+        [Export("setCustomOptionStringWithOption:value:")]
+        nint SetCustomOptionString(string option, string value);
+
+        [Export("getCustomOptionStringWithOption:")]
+        string GetCustomOptionString(string option);
+
+        [Export("getCustomOptionWithOption:")]
+        nint GetCustomOption(string option);
+
+        // Scan layouts
+        [Export("resetScanLayout")]
+        void ResetScanLayout();
+
+        [Export("acceptScanLayout")]
+        void AcceptScanLayout();
+
+        [Export("configureScanLayoutButtonsWithVisible:frame:resetTitle:acceptTitle:resetIcon:acceptIcon:titleColor:resetColor:acceptColorWaiting:acceptColorRequired:acceptColorComplete:cornerRadius:onStateChanged:")]
+        void ConfigureScanLayoutButtons(
+            bool visible,
+            [NullAllowed] NSNumber[] frame,
+            [NullAllowed] string resetTitle,
+            [NullAllowed] string acceptTitle,
+            [NullAllowed] UIImage resetIcon,
+            [NullAllowed] UIImage acceptIcon,
+            [NullAllowed] UIColor titleColor,
+            [NullAllowed] UIColor resetColor,
+            [NullAllowed] UIColor acceptColorWaiting,
+            [NullAllowed] UIColor acceptColorRequired,
+            [NullAllowed] UIColor acceptColorComplete,
+            [NullAllowed] NSNumber cornerRadius,
+            [NullAllowed] Action<ScanLayoutStatePayload> onStateChanged);
+
+        // View: camera
+        [Export("roiExposureMetering")]
+        nint ROIExposureMetering { get; set; }
+
+        [Export("setExposureCompensationSequenceWithValues:")]
+        void SetExposureCompensationSequence(NSNumber[] values);
+
+        // BarkoderConfig
+        [Export("locationCornerRadius")]
+        float LocationCornerRadius { get; set; }
+
+        [Export("showFrameCandidates")]
+        bool ShowFrameCandidates { get; set; }
+
+        [Export("resultConfirmationCount")]
+        nint ResultConfirmationCount { get; set; }
+
+        [Export("resultConfirmationMinDurationMs")]
+        nint ResultConfirmationMinDurationMs { get; set; }
+
+        [Export("resultConfirmationTimeoutMs")]
+        nint ResultConfirmationTimeoutMs { get; set; }
+
+        [Export("resultConfirmationResetOnNewBarcodeMs")]
+        nint ResultConfirmationResetOnNewBarcodeMs { get; set; }
+
+        // BarkoderARConfig
+        [Export("arLocationTransitionAcceleration")]
+        float ARLocationTransitionAcceleration { get; set; }
+
+        [Export("arLocationTransitionDeceleration")]
+        float ARLocationTransitionDeceleration { get; set; }
+
+        [Export("arUseGyroscope")]
+        bool ARUseGyroscope { get; set; }
+
+        [Export("arHideOutsideScanArea")]
+        bool ARHideOutsideScanArea { get; set; }
+
+        [Export("arSkipTrackedRegions")]
+        bool ARSkipTrackedRegions { get; set; }
+
+        [Export("arSkipRefreshMs")]
+        nint ARSkipRefreshMs { get; set; }
+
+        [Export("arSkipMaxResults")]
+        nint ARSkipMaxResults { get; set; }
+
+        [Export("arSkipMaxSpeedPercent")]
+        float ARSkipMaxSpeedPercent { get; set; }
+
+        [Export("arSkipLookWhileMoving")]
+        bool ARSkipLookWhileMoving { get; set; }
+
+        [Export("arShowSkippedShade")]
+        bool ARShowSkippedShade { get; set; }
+
+        [Export("arAppearDurationMs")]
+        nint ARAppearDurationMs { get; set; }
+
+        [Export("arAppearStartPercent")]
+        nint ARAppearStartPercent { get; set; }
+
+        [Export("arAppearCurve")]
+        nint ARAppearCurve { get; set; }
+
+        [Export("arCornerRadius")]
+        float ARCornerRadius { get; set; }
+
+        [Export("arRevealMaxSpeedPercent")]
+        float ARRevealMaxSpeedPercent { get; set; }
+
+        [Export("arGlideMaxJump")]
+        float ARGlideMaxJump { get; set; }
+
+        [Export("arPredictionMaxMs")]
+        nint ARPredictionMaxMs { get; set; }
+
+        [Export("arDecodingTimeoutMs")]
+        nint ARDecodingTimeoutMs { get; set; }
+
+        [Export("arScanLayoutAutoAccept")]
+        bool ARScanLayoutAutoAccept { get; set; }
+
+        [Export("arScanLayoutTextInside")]
+        bool ARScanLayoutTextInside { get; set; }
+
+        // App-wide settings (option: the SDK's GlobalOption value)
+        [Static]
+        [Export("setGlobalOptionWithOption:value:")]
+        nint SetGlobalOption(nint option, nint value);
+
+        [Static]
+        [Export("getGlobalOptionWithOption:")]
+        nint GetGlobalOption(nint option);
+
+        [Static]
+        [Export("setAutoBoostEnabledWithEnabled:")]
+        void SetAutoBoostEnabled(bool enabled);
+
+        [Static]
+        [Export("isAutoBoostEnabled")]
+        bool IsAutoBoostEnabled();
+
+        [Static]
+        [Export("getAvailableTextLanguages")]
+        string[] GetAvailableTextLanguages();
+
+        [Static]
+        [Export("checkScanLayoutWithLayout:")]
+        string CheckScanLayout(string layout);
+
+        // ML models (type: 0 locator, 1 MRZ OCR)
+        [Static]
+        [Export("addMLModelFileWithType:path:name:")]
+        BKDCallResult AddMLModelFile(nint type, string path, [NullAllowed] string name);
+
+        [Static]
+        [Export("addMLModelDataWithType:data:name:")]
+        BKDCallResult AddMLModelData(nint type, NSData data, [NullAllowed] string name);
+
+        [Static]
+        [Export("addMLModelFolderWithType:path:")]
+        BKDCallResult AddMLModelFolder(nint type, string path);
+
+        [Static]
+        [Export("setMLModelWithType:index:")]
+        BKDCallResult SetMLModel(nint type, nint index);
+
+        [Static]
+        [Export("setMLModelByNameWithType:name:")]
+        BKDCallResult SetMLModelByName(nint type, string name);
+
+        [Static]
+        [Export("getMLModelCountWithType:")]
+        nint GetMLModelCount(nint type);
+
+        [Static]
+        [Export("getMLModelWithType:")]
+        nint GetMLModel(nint type);
+
+        [Static]
+        [Export("getMLModelInfoWithType:index:")]
+        string GetMLModelInfo(nint type, nint index);
+    }
+
+    // Where a scan layout stands (SDK 2.0 BarkoderScanLayoutState)
+    [BaseType(typeof(NSObject))]
+    interface ScanLayoutStatePayload
+    {
+        // 0 waiting, 1 required, 2 complete
+        [Export("acceptState")]
+        nint AcceptState { get; set; }
+
+        [Export("canReset")]
+        bool CanReset { get; set; }
+
+        [Export("fieldsRead")]
+        nint FieldsRead { get; set; }
+
+        [Export("fieldCount")]
+        nint FieldCount { get; set; }
+
+        [Export("missing", ArgumentSemantic.Copy)]
+        string[] Missing { get; set; }
+
+        [NullAllowed, Export("label", ArgumentSemantic.Strong)]
+        BKDecoderResult Label { get; set; }
+
+        [Export("labelLocation", ArgumentSemantic.Copy)]
+        NSValue[] LabelLocation { get; set; }
+    }
+
+    // A number and an error text (the SDK 2.0 ML model calls)
+    [BaseType(typeof(NSObject))]
+    interface BKDCallResult
+    {
+        [Export("result")]
+        nint Result { get; set; }
+
+        [Export("error")]
+        string Error { get; set; }
     }
 
       // @interface DecoderPayload : NSObject

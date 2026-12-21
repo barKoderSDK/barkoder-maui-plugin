@@ -139,6 +139,9 @@ namespace Barkoder.Windows.Models
         /// Populated only for IDDocument/MRZ barcode types.
         /// </summary>
         public List<BKImageDescriptor>? Images { get; set; }
+
+        /// <summary>A shallow copy (the same data; its own location can be set).</summary>
+        internal BarcodeResult Clone() => (BarcodeResult)MemberwiseClone();
     }
 
     /// <summary>

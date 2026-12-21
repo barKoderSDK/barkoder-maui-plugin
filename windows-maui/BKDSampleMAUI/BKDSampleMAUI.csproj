@@ -66,11 +66,6 @@
 
 	</ItemGroup>
 
-	<!-- Licence key: put it in license.key next to this file. git ignores that file, so the key never gets committed. -->
-	<ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/license.key')">
-		<AssemblyMetadata Include="BarkoderLicenseKey" Value="$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/license.key').Trim())" />
-	</ItemGroup>
-
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
 		<ProjectReference Include="..\BarkoderSDK\BarkoderSDK.csproj" />
 	</ItemGroup>

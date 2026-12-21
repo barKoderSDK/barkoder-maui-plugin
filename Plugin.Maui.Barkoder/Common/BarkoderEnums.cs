@@ -42,7 +42,19 @@ public enum BarcodeType
     KIX,
     JapanesePost,
     Maxicode,
-    OCRText
+    OCRText,
+    // Result type of a scan layout (BarkoderView.ScanLayout). It has no decoder of its own to enable: setting a
+    // ScanLayout turns it on. Android, iOS and Windows.
+    Layout,
+    // Symbologies of native SDK 2.0.31 .. 2.0.35 (Android SDK 1.7.3). Android, iOS and Windows.
+    RMQR,
+    Pharmacode,
+    PharmacodeTwoTrack,
+    UPU4State,
+    CanadaPost,
+    HanXin,
+    Mailmark,
+    CEPNet
 }
 
 public enum BarkoderResolution
@@ -143,7 +155,17 @@ public enum DecoderType
     KIX,
     JapanesePost,
     Maxicode,
-    OCRText
+    OCRText,
+    Layout,
+    // Symbologies of native SDK 2.0.31 .. 2.0.35 (Android SDK 1.7.3). Android, iOS and Windows.
+    RMQR,
+    Pharmacode,
+    PharmacodeTwoTrack,
+    UPU4State,
+    CanadaPost,
+    HanXin,
+    Mailmark,
+    CEPNet
 }
 
 public enum DecodingSpeed
@@ -152,6 +174,61 @@ public enum DecodingSpeed
     Normal,
     Slow,
     Rigorous
+}
+
+/// <summary>
+/// How a symbology's decoder reads a barcode (BarkoderView.SetBarcodeTypeDecodingMethod). Android, iOS and Windows.
+/// </summary>
+public enum DecodingMethod
+{
+    Default,
+    Segmented,
+    Line,
+    LineAndSegmented
+}
+
+/// <summary>
+/// The kind of ML model the BarkoderGlobal ML model methods work on (Barkoder.BKModelType). Android, iOS and Windows.
+/// </summary>
+public enum MLModelType
+{
+    Locator,
+    MrzOcr
+}
+
+/// <summary>
+/// The SDK's app-wide options (BarkoderGlobal.SetGlobalOption, Barkoder.Config.GlobalOption_* on Android). The values
+/// are the SDK's own. Android, iOS and Windows.
+/// </summary>
+public enum GlobalOption
+{
+    SetMaximumThreads = 0,
+    UseGPU = 1,
+    MulticodeCachingEnabled = 2,
+    MulticodeCachingDuration = 3,
+    LazyInitEnable = 4,
+    ResultLocationPreview = 5,
+    DisableGPUCompletely = 6,
+    /// <summary>The ML locator's input size at DecodingSpeed.Fast: its long side in pixels, 0 for the built-in one. Set it before the scanner starts.</summary>
+    MLInputSizeFast = 7,
+    /// <summary>The ML locator's input size at DecodingSpeed.Normal (as <see cref="MLInputSizeFast"/>).</summary>
+    MLInputSizeNormal = 8,
+    /// <summary>The ML locator's input size at DecodingSpeed.Slow (as <see cref="MLInputSizeFast"/>).</summary>
+    MLInputSizeSlow = 9,
+    /// <summary>The ML locator's input size at DecodingSpeed.Rigorous (as <see cref="MLInputSizeFast"/>).</summary>
+    MLInputSizeRigorous = 10,
+    /// <summary>The CPU threads for decoding in all (default 4, at most the cores; 0 for no limit).</summary>
+    SetMaximumTotalThreads = 11
+}
+
+/// <summary>
+/// Whether a scan layout can be accepted yet (ScanLayoutState.AcceptState). Android, iOS and Windows.
+/// </summary>
+public enum ScanLayoutAcceptState
+{
+    Waiting,
+    Required,
+    Complete
 }
 
 public enum FormattingType

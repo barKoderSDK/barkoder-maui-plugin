@@ -8,6 +8,7 @@ using SdkDecoderType = Barkoder.Windows.Models.DecoderType;
 using SdkDecodingSpeed = Barkoder.Windows.Models.DecodingSpeed;
 using SdkFormattingType = Barkoder.Windows.Models.FormattingType;
 using SdkPointF = Barkoder.Windows.Models.PointF;
+using SdkFrameCandidate = Barkoder.Windows.Models.FrameCandidate;
 
 namespace Barkoder.Windows.Decoder
 {
@@ -18,9 +19,28 @@ namespace Barkoder.Windows.Decoder
     {
         private BarkoderNET.Config? _nativeConfig;
         private readonly object _decodeLock = new();
+        // The native config is changed (ApplyConfig, custom options, the region of interest) and freed (Dispose) only
+        // between decodes: a decode reads it all the way through
+        private readonly object _configLock = new();
         private bool _isDecoding;
+
+        // What ApplyConfig set last on its own, so that a custom option the app set (center_only_scan, candidate_detect,
+        // tight_1d_location) stays until the setting behind it changes
+        private BarkoderRoiCenterMark? _appliedRoiCenterMark;
+        private bool? _appliedFrameCandidates;
+        private bool _appliedArTight1d;
+        // The scan layout set last (null: none set on this native config yet)
+        private string? _appliedScanLayout;
+        // The region of interest set last (percent of the frame); BarkoderView maps the app's to the frame shown
+        private (float Left, float Top, float Width, float Height)? _appliedRoi;
         private bool _isDisposed;
         private bool _matchApiValidated;
+
+        // Frame candidates: read right after each decode, on the decoding thread (BarkoderNET keeps them per thread),
+        // and kept for GetFrameCandidates. The decoder computes them with the custom option "candidate_detect" (they are
+        // drawn then) and with the global auto boost.
+        private volatile bool _frameCandidatesEnabled;
+        private volatile SdkFrameCandidate[] _lastFrameCandidates = Array.Empty<SdkFrameCandidate>();
 
         // Performance tracking
         private int _decodeCount;
@@ -40,17 +60,28 @@ namespace Barkoder.Windows.Decoder
         /// </summary>
         public string? Initialize(string licenseKey)
         {
-            if (_nativeConfig != null)
+            lock (_configLock)
             {
-                _nativeConfig.Dispose();
-                _nativeConfig = null;
+                if (_nativeConfig != null)
+                {
+                    _nativeConfig.Dispose();
+                    _nativeConfig = null;
+                }
+
+                var result = BarkoderNET.Config.InitializeWithLicenseKey(licenseKey);
+                _nativeConfig = result.Configuration;
+                _matchApiValidated = false;
+                _appliedRoiCenterMark = null;
+                _appliedFrameCandidates = null;
+                _appliedArTight1d = false;
+                _appliedScanLayout = null;
+                _appliedRoi = null;
+                // A new native config: the app's custom options are gone with the old one
+                _appCustomOptions.Clear();
+                _appCustomStringOptions.Clear();
+
+                return result.Success ? null : result.ErrorMessage;
             }
-
-            var result = BarkoderNET.Config.InitializeWithLicenseKey(licenseKey);
-            _nativeConfig = result.Configuration;
-            _matchApiValidated = false;
-
-            return result.Success ? null : result.ErrorMessage;
         }
 
         /// <summary>
@@ -58,8 +89,19 @@ namespace Barkoder.Windows.Decoder
         /// </summary>
         public void ApplyConfig(DecoderConfig decoderConfig, BarkoderConfig? barkoderConfig = null)
         {
+            lock (_configLock)
+                ApplyConfigLocked(decoderConfig, barkoderConfig);
+        }
+
+        private void ApplyConfigLocked(DecoderConfig decoderConfig, BarkoderConfig? barkoderConfig)
+        {
             if (_nativeConfig == null)
                 throw new InvalidOperationException("Decoder not initialized. Call Initialize() first.");
+
+            // AR scanning (Android BarkoderARManager.applyARConfigDefaults), on the native config only: the AR overlay
+            // needs every result in every frame (no duplicates withheld, no caching, all results, matching through
+            // IsMatched), tight 1D locations, and no ID documents or Dotcode
+            var ar = barkoderConfig != null && barkoderConfig.IsARScanningModeEnabled;
 
             var matchApisRequired = IsMatchApiRequired(decoderConfig);
             if (!EnsureMatchApisAvailable(matchApisRequired))
@@ -74,6 +116,8 @@ namespace Barkoder.Windows.Decoder
             var nativeDecoders = new List<BarkoderNET.DecoderType>();
             foreach (var dt in enabledDecoders)
             {
+                if (ar && (dt == SdkDecoderType.IDDocument || dt == SdkDecoderType.DotCode))
+                    continue;
                 var native = MapToNativeDecoderType(dt);
                 if (native != null)
                     nativeDecoders.Add(native.Value);
@@ -87,12 +131,13 @@ namespace Barkoder.Windows.Decoder
             // Apply formatting
             _nativeConfig.Formatting = MapFormatting(decoderConfig.Formatting);
 
-            // Apply encoding
-            if (!string.IsNullOrEmpty(decoderConfig.EncodingCharacterSet))
-                _nativeConfig.EncodingCharacterSet = decoderConfig.EncodingCharacterSet;
+            // Apply encoding (an empty one too: the app clears its charset)
+            var charset = decoderConfig.EncodingCharacterSet ?? string.Empty;
+            if (charset != (_nativeConfig.EncodingCharacterSet ?? string.Empty))
+                _nativeConfig.EncodingCharacterSet = charset;
 
             // Apply max results
-            _nativeConfig.MaximumResultsCount = decoderConfig.MaximumResultsCount;
+            _nativeConfig.MaximumResultsCount = ar ? barkoderConfig!.ARConfig.DecoderMaxResults : decoderConfig.MaximumResultsCount;
 
             // Apply misshaped 1D
             _nativeConfig.EnableMisshaped1D = decoderConfig.EnableMisshaped1D ? 1 : 0;
@@ -108,17 +153,22 @@ namespace Barkoder.Windows.Decoder
 
             // Apply ROI center mark behavior through custom option.
             // POINT/CROSSHAIR enable center-only scanning; NONE disables it.
+            // Only when the mark changed: a center_only_scan the app set itself (SetCustomOption) stays otherwise.
             var roiCenterMarkEnabled = decoderConfig.RoiCenterMark == BarkoderRoiCenterMark.Point ||
                                        decoderConfig.RoiCenterMark == BarkoderRoiCenterMark.Crosshair;
-            try
+            if (_appliedRoiCenterMark != decoderConfig.RoiCenterMark)
             {
-                _nativeConfig.SetCustomOption("center_only_scan", roiCenterMarkEnabled ? 1 : 0);
-                System.Diagnostics.Debug.WriteLine(
-                    $"[Barkoder] Applied center_only_scan={(roiCenterMarkEnabled ? 1 : 0)} (RoiCenterMark={decoderConfig.RoiCenterMark})");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[Barkoder] Failed to apply center_only_scan: {ex.Message}");
+                try
+                {
+                    _nativeConfig.SetCustomOption("center_only_scan", roiCenterMarkEnabled ? 1 : 0);
+                    _appliedRoiCenterMark = decoderConfig.RoiCenterMark;
+                    System.Diagnostics.Debug.WriteLine(
+                        $"[Barkoder] Applied center_only_scan={(roiCenterMarkEnabled ? 1 : 0)} (RoiCenterMark={decoderConfig.RoiCenterMark})");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Barkoder] Failed to apply center_only_scan: {ex.Message}");
+                }
             }
 
             // Apply match-filter settings when supported by the underlying BarkoderNET package.
@@ -133,7 +183,7 @@ namespace Barkoder.Windows.Decoder
             LogNativePropertyValue(_nativeConfig, "MatchFilter");
             System.Diagnostics.Debug.WriteLine($"[Barkoder] Applied MatchFilter config: {decoderConfig.MatchFilter}");
 
-            if (!SetNativeBoolPropertyIfAvailable(_nativeConfig, "ReturnOnlyMatchedResults", decoderConfig.ReturnOnlyMatchedResults))
+            if (!SetNativeBoolPropertyIfAvailable(_nativeConfig, "ReturnOnlyMatchedResults", !ar && decoderConfig.ReturnOnlyMatchedResults))
             {
                 if (matchApisRequired)
                 throw new MissingMemberException("BarkoderNET.Config.ReturnOnlyMatchedResults is required but not writable as bool/int/nint.");
@@ -144,19 +194,12 @@ namespace Barkoder.Windows.Decoder
             System.Diagnostics.Debug.WriteLine($"[Barkoder] Applied ReturnOnlyMatchedResults config: {decoderConfig.ReturnOnlyMatchedResults}");
 
             // Apply duplicates delay
-            _nativeConfig.DuplicatesDelayMs = decoderConfig.DuplicatesDelayMs;
+            _nativeConfig.DuplicatesDelayMs = ar ? 0 : decoderConfig.DuplicatesDelayMs;
 
             // Apply ROI from BarkoderConfig if provided
             if (barkoderConfig != null)
             {
-                var roi = barkoderConfig.GetRegionOfInterest();
-                _nativeConfig.RegionOfInterest = new BarkoderNET.Rect
-                {
-                    Left = roi.Left,
-                    Top = roi.Top,
-                    Width = roi.Width,
-                    Height = roi.Height
-                };
+                SetRegionOfInterestLocked(barkoderConfig.GetRegionOfInterest());
             }
 
             // Apply per-decoder configs
@@ -165,9 +208,198 @@ namespace Barkoder.Windows.Decoder
             // Apply global options from BarkoderConfig
             if (barkoderConfig != null)
             {
-                _nativeConfig.SetGlobalOption(BKGlobalOption.SetMaximumThreads, barkoderConfig.ThreadsLimit);
-                _nativeConfig.SetGlobalOption(BKGlobalOption.MulticodeCachingEnabled, barkoderConfig.MulticodeCachingEnabled ? 1 : 0);
-                _nativeConfig.SetGlobalOption(BKGlobalOption.MulticodeCachingDuration, barkoderConfig.MulticodeCachingDuration);
+                SetGlobalOptionIfChanged(_nativeConfig, BKGlobalOption.SetMaximumThreads, barkoderConfig.ThreadsLimit);
+                SetGlobalOptionIfChanged(_nativeConfig, BKGlobalOption.MulticodeCachingEnabled, !ar && barkoderConfig.MulticodeCachingEnabled ? 1 : 0);
+                SetGlobalOptionIfChanged(_nativeConfig, BKGlobalOption.MulticodeCachingDuration, ar ? 0 : barkoderConfig.MulticodeCachingDuration);
+
+                // Candidate detection, as Android's BarkoderConfig.setFrameCandidatesEnabled (only when the setting
+                // changed: the app's own SetCustomOption("candidate_detect", ...) stays otherwise)
+                if (_appliedFrameCandidates != barkoderConfig.FrameCandidatesEnabled)
+                {
+                    SetCustomOption(FrameCandidatesOption, barkoderConfig.FrameCandidatesEnabled ? 1 : 0);
+                    _appliedFrameCandidates = barkoderConfig.FrameCandidatesEnabled;
+                }
+            }
+
+            // Scan layouts: only when the layout changed (setting it again would start its labels over). A layout's
+            // fields are read by OCR Text, which needs the OCR functionality on (as the SDK's image scan has it).
+            var scanLayout = decoderConfig.ScanLayout ?? string.Empty;
+            if (scanLayout != _appliedScanLayout)
+            {
+                try
+                {
+                    _nativeConfig.ScanLayout = scanLayout;
+                    if (scanLayout.Length > 0)
+                        _nativeConfig.SetCustomOption("enable_ocr_functionality", 1);
+                    _appliedScanLayout = scanLayout;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Barkoder] ScanLayout: {ex.Message}");
+                }
+            }
+
+            // AR: tight 1D locations (boxes on the bars, not the quiet zones); off again when AR ends
+            if (ar != _appliedArTight1d)
+            {
+                try
+                {
+                    _nativeConfig.SetCustomOption("tight_1d_location", ar ? 1 : 0);
+                    _appliedArTight1d = ar;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Barkoder] tight_1d_location: {ex.Message}");
+                }
+            }
+
+            // Each frame's decoding stops after DecoderConfig.DecodingTimeoutMs; in AR mode without a scan layout after
+            // ARConfig.DecodingTimeoutMs instead (Android applies the AR one to its per-frame config copy the same way).
+            // The native Config.DecodingTimeoutMs (BarkoderNET 2.0.37; Android and iOS: Config.decodingTimeoutMs); a
+            // negative one is 0, no limit.
+            _nativeConfig.DecodingTimeoutMs = ar && scanLayout.Length == 0
+                ? barkoderConfig!.ARConfig.DecoderTimeoutMs
+                : Math.Max(0, decoderConfig.DecodingTimeoutMs);
+        }
+
+        /// <summary>
+        /// The region of interest the decoder reads, in percent of the frame (BarkoderView maps the app's region, set
+        /// on the view, to the part of the frame the view shows). Set only when it changed.
+        /// </summary>
+        public void SetRegionOfInterest((float Left, float Top, float Width, float Height) roi)
+        {
+            lock (_configLock)
+                SetRegionOfInterestLocked(roi);
+        }
+
+        private void SetRegionOfInterestLocked((float Left, float Top, float Width, float Height) roi)
+        {
+            if (_nativeConfig == null || _appliedRoi == roi) return;
+            _nativeConfig.RegionOfInterest = new BarkoderNET.Rect
+            {
+                Left = roi.Left,
+                Top = roi.Top,
+                Width = roi.Width,
+                Height = roi.Height
+            };
+            _appliedRoi = roi;
+        }
+
+        /// <summary>The region of interest the decoder reads now, percent of the frame; null before the first.</summary>
+        public (float Left, float Top, float Width, float Height)? AppliedRegionOfInterest
+        {
+            get
+            {
+                lock (_configLock) return _appliedRoi;
+            }
+        }
+
+        private const string FrameCandidatesOption = "candidate_detect";
+
+        // The app-wide options a BarkoderConfig sets (ThreadsLimit, multicode caching) are set only when the value to set
+        // changed: one the app set itself (BarkoderGlobal.SetGlobalOption) stays until then. Process-wide, as the options.
+        private static readonly object GlobalOptionsLock = new();
+        private static readonly Dictionary<BKGlobalOption, int> AppliedGlobalOptions = new();
+
+        internal static void SetGlobalOptionIfChanged(BarkoderNET.Config nativeConfig, BKGlobalOption option, int value)
+        {
+            lock (GlobalOptionsLock)
+            {
+                if (AppliedGlobalOptions.TryGetValue(option, out var applied) && applied == value)
+                    return;
+                nativeConfig.SetGlobalOption(option, value);
+                AppliedGlobalOptions[option] = value;
+            }
+        }
+
+        // The custom options the app set on this decoder (SetCustomOption / SetCustomOptionString), in order, for the
+        // copies of its settings an image is decoded with (BarkoderView.DecodeImageAsync)
+        private readonly List<(string Option, int Value)> _appCustomOptions = new();
+        private readonly List<(string Option, string Value)> _appCustomStringOptions = new();
+
+        /// <summary>The custom options the app set, in the order it set them (a copy).</summary>
+        internal ((string Option, int Value)[] Ints, (string Option, string Value)[] Strings) AppCustomOptions
+        {
+            get
+            {
+                lock (_configLock) return (_appCustomOptions.ToArray(), _appCustomStringOptions.ToArray());
+            }
+        }
+
+        /// <summary>
+        /// Whether a match filter is set (Android BarkoderConfig.hasActiveMatchFilter: a filter that is not empty).
+        /// </summary>
+        internal static bool HasMatchFilter(string? matchFilter) => ParseMatchFilterItems(matchFilter ?? string.Empty).Length > 0;
+
+        /// <summary>
+        /// A native config for one image (BarkoderView.DecodeImageAsync), from the license key: the view's decoder
+        /// settings as the camera's decoder has them outside AR, over the whole image (region of interest 0, 0, 100, 100)
+        /// with up to 200 results, the image's rotation (DecoderConfig.FrameRotation), then the custom options the app
+        /// set. Null when the native library gives no config. The caller disposes it.
+        /// </summary>
+        internal static BarkoderNET.Config? CreateImageConfig(BarkoderConfig config,
+            ((string Option, int Value)[] Ints, (string Option, string Value)[] Strings) customOptions)
+        {
+            var nativeConfig = BarkoderNET.Config.InitializeWithLicenseKey(config.LicenseKey).Configuration;
+            if (nativeConfig == null) return null;
+
+            var decoderConfig = config.DecoderConfig;
+            var nativeDecoders = new List<BarkoderNET.DecoderType>();
+            foreach (var dt in decoderConfig.GetEnabledDecoders())
+            {
+                if (MapToNativeDecoderType(dt) is { } native)
+                    nativeDecoders.Add(native);
+            }
+            nativeConfig.SetEnabledDecoders(nativeDecoders);
+            nativeConfig.DecodingSpeed = MapDecodingSpeed(decoderConfig.DecodingSpeed);
+            nativeConfig.Formatting = MapFormatting(decoderConfig.Formatting);
+            if (!string.IsNullOrEmpty(decoderConfig.EncodingCharacterSet))
+                nativeConfig.EncodingCharacterSet = decoderConfig.EncodingCharacterSet;
+            nativeConfig.MaximumResultsCount = 200;
+            nativeConfig.EnableMisshaped1D = decoderConfig.EnableMisshaped1D ? 1 : 0;
+            nativeConfig.UpcEanDeblur = decoderConfig.UpcEanDeblur ? 1 : 0;
+            nativeConfig.EnableComposite = decoderConfig.CompositeCodesEnabled ? 1 : 0;
+            nativeConfig.EnableVINRestrictions = decoderConfig.EnableVINRestrictions ? 1 : 0;
+            nativeConfig.DuplicatesDelayMs = decoderConfig.DuplicatesDelayMs;
+            if (decoderConfig.RoiCenterMark is BarkoderRoiCenterMark.Point or BarkoderRoiCenterMark.Crosshair)
+                nativeConfig.SetCustomOption("center_only_scan", 1);
+            nativeConfig.MatchFilter = decoderConfig.MatchFilter ?? string.Empty;
+            nativeConfig.ReturnOnlyMatchedResults = decoderConfig.ReturnOnlyMatchedResults;
+            ApplyPerDecoderConfigs(nativeConfig, decoderConfig);
+            nativeConfig.FrameRotation = decoderConfig.FrameRotation;
+            nativeConfig.RegionOfInterest = new BarkoderNET.Rect { Left = 0, Top = 0, Width = 100, Height = 100 };
+            ApplyScanLayout(nativeConfig, decoderConfig.ScanLayout);
+            nativeConfig.DecodingTimeoutMs = Math.Max(0, decoderConfig.DecodingTimeoutMs);
+
+            foreach (var (option, value) in customOptions.Ints)
+            {
+                try { nativeConfig.SetCustomOption(option, value); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Barkoder] Image custom option {option}: {ex.Message}"); }
+            }
+            foreach (var (option, value) in customOptions.Strings)
+            {
+                try { nativeConfig.SetCustomOptionString(option, value); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Barkoder] Image custom option {option}: {ex.Message}"); }
+            }
+            return nativeConfig;
+        }
+
+        /// <summary>
+        /// A scan layout on a native config of its own (an image's): set with the OCR functionality its text fields are
+        /// read with. Nothing for an empty layout.
+        /// </summary>
+        internal static void ApplyScanLayout(BarkoderNET.Config nativeConfig, string? scanLayout)
+        {
+            if (string.IsNullOrEmpty(scanLayout))
+                return;
+            try
+            {
+                nativeConfig.ScanLayout = scanLayout;
+                nativeConfig.SetCustomOption("enable_ocr_functionality", 1);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Barkoder] Image ScanLayout: {ex.Message}");
             }
         }
 
@@ -412,7 +644,18 @@ namespace Barkoder.Windows.Decoder
         /// Attempt to decode barcodes from a BGRA8 camera frame.
         /// Returns null if no barcode found or if already busy decoding.
         /// </summary>
-        public BarcodeResult[]? Decode(byte[] bgra8Data, int width, int height)
+        public BarcodeResult[]? Decode(byte[] bgra8Data, int width, int height) => Decode(bgra8Data, width, height, null);
+
+        private long _framesDecoded, _resultsRead;
+
+        /// <summary>Diagnostics: frames decoded and results read since the decoder was made.</summary>
+        internal (long Frames, long Results) DecodeCounts => (Interlocked.Read(ref _framesDecoded), Interlocked.Read(ref _resultsRead));
+
+        /// <summary>
+        /// The same, leaving out the given regions (4 corners each, x0 y0 ... x3 y3 in frame pixels: codes the AR tracker
+        /// holds; the decoder reads no region and returns no result they cover above skip_locations_cover percent).
+        /// </summary>
+        public BarcodeResult[]? Decode(byte[] bgra8Data, int width, int height, IReadOnlyList<float[]>? skipRegions)
         {
             if (_nativeConfig == null) return null;
 
@@ -438,10 +681,31 @@ namespace Barkoder.Windows.Decoder
                     _lastDpsTime = now;
                 }
 
-                var nativeResults = BarkoderNET.Barkoder.DecodeImageMemory(
-                    _nativeConfig, bgra8Data, width, height, BKColorFormat.BGRA);
+                List<BaseResult>? nativeResults;
+                lock (_configLock)
+                {
+                    if (_nativeConfig == null) return null;
+                    if (skipRegions is { Count: > 0 })
+                    {
+                        var skip = skipRegions.Where(q => q != null && q.Length >= 8).Select(q => new BarkoderNET.BKLocation(
+                            new BKPoint(q[0], q[1], 1, true), new BKPoint(q[2], q[3], 1, true),
+                            new BKPoint(q[4], q[5], 1, true), new BKPoint(q[6], q[7], 1, true))).ToList();
+                        nativeResults = BarkoderNET.Barkoder.DecodeImageMemory(
+                            _nativeConfig, bgra8Data, width, height, BKColorFormat.BGRA, skip);
+                    }
+                    else
+                    {
+                        nativeResults = BarkoderNET.Barkoder.DecodeImageMemory(
+                            _nativeConfig, bgra8Data, width, height, BKColorFormat.BGRA);
+                    }
 
-                if (nativeResults == null || nativeResults.Count == 0) return null;
+                    // Thread-local in the native library: read on this thread, right after the decode
+                    CaptureFrameCandidates();
+                }
+
+                Interlocked.Increment(ref _framesDecoded);
+                if (nativeResults == null || nativeResults.Count == 0) return Array.Empty<BarcodeResult>();
+                Interlocked.Add(ref _resultsRead, nativeResults.Count);
 
                 // Suppress GC finalizer to prevent native crash in Result_Destroy
                 foreach (var nr in nativeResults)
@@ -461,14 +725,65 @@ namespace Barkoder.Windows.Decoder
         }
 
         /// <summary>
+        /// The candidates the decoder found in the last decoded frame: computed with candidate detection
+        /// (BarkoderConfig.FrameCandidatesEnabled) or auto boost on, empty otherwise. Never null.
+        /// </summary>
+        public SdkFrameCandidate[] GetFrameCandidates() => (SdkFrameCandidate[])_lastFrameCandidates.Clone();
+
+        /// <summary>
+        /// Whether candidate detection (custom option "candidate_detect") is on: the candidates are drawn then.
+        /// </summary>
+        public bool FrameCandidatesShown => _frameCandidatesEnabled;
+
+        /// <summary>
+        /// Forget the last frame's candidates (scanning paused or stopped, a frozen image).
+        /// </summary>
+        public void ClearFrameCandidates() => _lastFrameCandidates = Array.Empty<SdkFrameCandidate>();
+
+        private void CaptureFrameCandidates()
+        {
+            try
+            {
+                var native = BarkoderNET.Barkoder.GetFrameCandidates();
+                _lastFrameCandidates = native == null || native.Length == 0
+                    ? Array.Empty<SdkFrameCandidate>()
+                    : native.Where(c => c != null).Select(MapFrameCandidate).ToArray();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Barkoder] GetFrameCandidates failed: {ex.Message}");
+                _lastFrameCandidates = Array.Empty<SdkFrameCandidate>();
+            }
+        }
+
+        private static SdkFrameCandidate MapFrameCandidate(BarkoderNET.FrameCandidate c) => new SdkFrameCandidate
+        {
+            Id = c.Id,
+            Points = c.Points?.Select(p => new SdkPointF(p.X, p.Y)).ToArray() ?? Array.Empty<SdkPointF>(),
+            State = c.State,
+            AgeMs = c.AgeMs,
+            Frames = c.Frames,
+            Score = c.Score,
+            SymbologyClass = c.SymbologyClass,
+            ClassProb = c.ClassProb?.ToArray() ?? Array.Empty<float>(),
+            DpmProb = c.DpmProb
+        };
+
+        /// <summary>
         /// Decode barcodes from raw grayscale (luminance) data.
         /// </summary>
         public BarcodeResult[]? DecodeGrayscale(byte[] grayscale, int width, int height)
         {
             if (_nativeConfig == null) return null;
 
-            var nativeResults = BarkoderNET.Barkoder.DecodeImageMemory(
-                _nativeConfig, grayscale, width, height, BKColorFormat.Grayscale);
+            // Under the config lock, as Decode: a config change on another thread replaces the native config
+            List<BaseResult>? nativeResults;
+            lock (_configLock)
+            {
+                if (_nativeConfig == null) return null;
+                nativeResults = BarkoderNET.Barkoder.DecodeImageMemory(
+                    _nativeConfig, grayscale, width, height, BKColorFormat.Grayscale);
+            }
 
             if (nativeResults == null || nativeResults.Count == 0) return null;
 
@@ -497,6 +812,73 @@ namespace Barkoder.Windows.Decoder
         public static bool IsStringVINCompliant(string vinString, int checkLevel = 1)
             => BarkoderNET.Barkoder.IsStringVINCompliant(vinString, checkLevel);
 
+        // ---- Scan layouts ----
+
+        /// <summary>
+        /// Checks a scan layout without setting it: empty when the native library can use it (an empty layout is
+        /// valid: none), else what is wrong with it.
+        /// </summary>
+        public static string CheckScanLayout(string? layout) =>
+            BarkoderNET.Config.CheckScanLayout(layout ?? string.Empty) ?? string.Empty;
+
+        /// <summary>
+        /// Forgets everything the frames collected of their labels: the next frame starts anew. Between decodes (it
+        /// waits for one being read).
+        /// </summary>
+        public void ResetScanLayout()
+        {
+            lock (_configLock)
+            {
+                if (_nativeConfig == null) return;
+                try { _nativeConfig.ResetScanLayout(); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Barkoder] ResetScanLayout: {ex.Message}"); }
+            }
+        }
+
+        /// <summary>
+        /// Tracked anchor: where the anchor barcode of the label being collected is in the next frame decoded (its
+        /// corners x0, y0 .. x3, y3 in that frame's pixels, in the order of the anchor's location), for a frame that
+        /// may not decode it. Used by the next frame only. An empty text clears a hint not taken yet; a text without
+        /// 8 corners is ignored.
+        /// </summary>
+        public void SetScanLayoutAnchor(string? text, float[]? corners)
+        {
+            bool hasText = !string.IsNullOrEmpty(text);
+            if (hasText && corners is not { Length: >= 8 })
+                return;
+            lock (_configLock)
+            {
+                if (_nativeConfig == null) return;
+                try
+                {
+                    _nativeConfig.SetScanLayoutAnchor(hasText ? text! : string.Empty,
+                        hasText ? corners!.Take(8).ToArray() : new float[8]);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Barkoder] SetScanLayoutAnchor: {ex.Message}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// For tools such as a layout editor: reads a BGRA8 image <paramref name="frames"/> times (1 to 10) with
+        /// <paramref name="layout"/> and gives back the layout pass's JSON report; an empty layout reads every text line
+        /// around the barcodes. On a native config of the image's own (as DecodeImageAsync's: the view's decoder
+        /// settings over the whole image, with OCR), so the camera's is not touched. Empty when it can't run.
+        /// </summary>
+        internal static string AnalyzeScanLayout(BarkoderConfig config,
+            ((string Option, int Value)[] Ints, (string Option, string Value)[] Strings) customOptions,
+            byte[] bgra8Data, int width, int height, string? layout, int frames)
+        {
+            using var nativeConfig = CreateImageConfig(config, customOptions);
+            if (nativeConfig == null)
+                return string.Empty;
+            nativeConfig.SetCustomOption("enable_ocr_functionality", 1);
+            return BarkoderNET.Barkoder.AnalyzeScanLayout(nativeConfig, bgra8Data, width, height, BKColorFormat.BGRA,
+                layout ?? string.Empty, Math.Clamp(frames, 1, 10)) ?? string.Empty;
+        }
+
         /// <summary>
         /// Get the device ID from the native decoder (for licensing).
         /// </summary>
@@ -517,9 +899,68 @@ namespace Barkoder.Windows.Decoder
         /// </summary>
         public int SetCustomOption(string option, int value)
         {
-            if (_nativeConfig == null)
-                throw new InvalidOperationException("Decoder not initialized.");
-            return _nativeConfig.SetCustomOption(option, value);
+            lock (_configLock)
+            {
+                if (_nativeConfig == null)
+                    throw new InvalidOperationException("Decoder not initialized.");
+                var result = _nativeConfig.SetCustomOption(option, value);
+                if (option == FrameCandidatesOption)
+                    _frameCandidatesEnabled = value != 0;
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Set a custom native option that takes a string value.
+        /// </summary>
+        public int SetCustomOptionString(string option, string value)
+        {
+            lock (_configLock)
+            {
+                if (_nativeConfig == null)
+                    throw new InvalidOperationException("Decoder not initialized.");
+                return _nativeConfig.SetCustomOptionString(option, value ?? string.Empty);
+            }
+        }
+
+        /// <summary>
+        /// A custom option the app sets (BarkoderView.SetCustomOption): set, and kept for the image decodes' copies of
+        /// the settings.
+        /// </summary>
+        internal int SetAppCustomOption(string option, int value)
+        {
+            lock (_configLock)
+            {
+                var result = SetCustomOption(option, value);
+                _appCustomOptions.RemoveAll(o => o.Option == option);
+                _appCustomOptions.Add((option, value));
+                return result;
+            }
+        }
+
+        /// <summary>A text custom option the app sets (BarkoderView.SetCustomOptionString), as SetAppCustomOption.</summary>
+        internal int SetAppCustomOptionString(string option, string value)
+        {
+            lock (_configLock)
+            {
+                var result = SetCustomOptionString(option, value);
+                _appCustomStringOptions.RemoveAll(o => o.Option == option);
+                _appCustomStringOptions.Add((option, value ?? string.Empty));
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Get the string value of a custom native option.
+        /// </summary>
+        public string GetCustomOptionString(string option)
+        {
+            lock (_configLock)
+            {
+                if (_nativeConfig == null)
+                    throw new InvalidOperationException("Decoder not initialized.");
+                return _nativeConfig.GetCustomOptionString(option) ?? string.Empty;
+            }
         }
 
         /// <summary>
@@ -527,18 +968,24 @@ namespace Barkoder.Windows.Decoder
         /// </summary>
         public int GetCustomOption(string option)
         {
-            if (_nativeConfig == null)
-                throw new InvalidOperationException("Decoder not initialized.");
-            return _nativeConfig.GetCustomOption(option);
+            lock (_configLock)
+            {
+                if (_nativeConfig == null)
+                    throw new InvalidOperationException("Decoder not initialized.");
+                return _nativeConfig.GetCustomOption(option);
+            }
         }
 
         public void Dispose()
         {
-            if (!_isDisposed)
+            lock (_configLock)
             {
-                _isDisposed = true;
-                _nativeConfig?.Dispose();
-                _nativeConfig = null;
+                if (!_isDisposed)
+                {
+                    _isDisposed = true;
+                    _nativeConfig?.Dispose();
+                    _nativeConfig = null;
+                }
             }
         }
 
@@ -553,7 +1000,16 @@ namespace Barkoder.Windows.Decoder
                 Extra = new Dictionary<string, string>()
             };
 
-            try { result.BarcodeType = MapFromNativeDecoderType(nr.DecoderType); } catch { }
+            // A scan layout's result has no decoder type of its own (BarkoderNET.DecoderType has no Layout)
+            try
+            {
+                result.BarcodeType = nr.BarcodeType == BarkoderNET.BarcodeType.Layout
+                    ? SdkDecoderType.Layout
+                    : MapFromNativeDecoderType(nr.DecoderType);
+            }
+            catch { }
+            // 0 .. 1 for OCR Text and Layout results, 0 for barcodes
+            try { result.Confidence = nr.Confidence; } catch { }
             try { result.IsGS1 = nr.IsGS1; } catch { }
             try { result.HasLinkage = nr.HasLinkage; } catch { }
             try { result.IsCached = nr.IsCached; } catch { }
@@ -716,6 +1172,14 @@ namespace Barkoder.Windows.Decoder
             SdkDecoderType.JapanesePost => BarkoderNET.DecoderType.JapanesePost,
             SdkDecoderType.MaxiCode => BarkoderNET.DecoderType.MaxiCode,
             SdkDecoderType.OCRText => BarkoderNET.DecoderType.OCRText,
+            SdkDecoderType.RMQR => BarkoderNET.DecoderType.RMQR,
+            SdkDecoderType.Pharmacode => BarkoderNET.DecoderType.Pharmacode,
+            SdkDecoderType.PharmacodeTwoTrack => BarkoderNET.DecoderType.PharmacodeTwoTrack,
+            SdkDecoderType.UPU4State => BarkoderNET.DecoderType.UPU4State,
+            SdkDecoderType.CanadaPost => BarkoderNET.DecoderType.CanadaPost,
+            SdkDecoderType.HanXin => BarkoderNET.DecoderType.HanXin,
+            SdkDecoderType.Mailmark => BarkoderNET.DecoderType.Mailmark,
+            SdkDecoderType.CEPNet => BarkoderNET.DecoderType.CEPNet,
             _ => null
         };
 
@@ -762,6 +1226,14 @@ namespace Barkoder.Windows.Decoder
             BarkoderNET.DecoderType.JapanesePost => SdkDecoderType.JapanesePost,
             BarkoderNET.DecoderType.MaxiCode => SdkDecoderType.MaxiCode,
             BarkoderNET.DecoderType.OCRText => SdkDecoderType.OCRText,
+            BarkoderNET.DecoderType.RMQR => SdkDecoderType.RMQR,
+            BarkoderNET.DecoderType.Pharmacode => SdkDecoderType.Pharmacode,
+            BarkoderNET.DecoderType.PharmacodeTwoTrack => SdkDecoderType.PharmacodeTwoTrack,
+            BarkoderNET.DecoderType.UPU4State => SdkDecoderType.UPU4State,
+            BarkoderNET.DecoderType.CanadaPost => SdkDecoderType.CanadaPost,
+            BarkoderNET.DecoderType.HanXin => SdkDecoderType.HanXin,
+            BarkoderNET.DecoderType.Mailmark => SdkDecoderType.Mailmark,
+            BarkoderNET.DecoderType.CEPNet => SdkDecoderType.CEPNet,
             _ => SdkDecoderType.QR
         };
 
@@ -817,7 +1289,106 @@ namespace Barkoder.Windows.Decoder
 
             // UPC-E1
             nativeConfig.UpcE1.ExpandToUPCA = config.UpcE1ExpandToUPCA;
+
+            // ID Document
+            if (config.IdDocumentMasterChecksum is bool masterChecksum)
+                nativeConfig.IDDocument.MasterChecksum = masterChecksum
+                    ? BarkoderNET.IDDocumentConfig.ChecksumType.Enabled
+                    : BarkoderNET.IDDocumentConfig.ChecksumType.Disabled;
+
+            // Native SDK 2.0 settings: only those set; the others keep the native default
+            if (config.Code128Deblur is int code128Deblur) nativeConfig.Code128Deblur = code128Deblur;
+            if (config.QrDeblur is int qrDeblur) nativeConfig.QR.Deblur = qrDeblur;
+            if (config.QrEffort is int qrEffort) nativeConfig.QR.Effort = qrEffort;
+            if (config.QrSmartGrid is int qrSmartGrid) nativeConfig.QR.SmartGrid = qrSmartGrid;
+            if (config.DataMatrixDeblur is int dmDeblur) nativeConfig.Datamatrix.Deblur = dmDeblur;
+            if (config.DataMatrixEffort is int dmEffort) nativeConfig.Datamatrix.Effort = dmEffort;
+            if (config.DataMatrixSmartGrid is int dmSmartGrid) nativeConfig.Datamatrix.SmartGrid = dmSmartGrid;
+            if (config.AztecDeblur is int aztecDeblur) nativeConfig.Aztec.Deblur = aztecDeblur;
+            if (config.AztecSmartGrid is int aztecSmartGrid) nativeConfig.Aztec.SmartGrid = aztecSmartGrid;
+            if (config.Pdf417Deblur is int pdfDeblur) nativeConfig.PDF417.Deblur = pdfDeblur;
+            if (config.Pdf417Effort is int pdfEffort) nativeConfig.PDF417.Effort = pdfEffort;
+            if (config.OcrTextLanguages is { } languages)
+                nativeConfig.OCRText.Languages = languages.Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+
+            foreach (var (type, method) in config.GetDecodingMethods())
+            {
+                if (GetSpecificConfig(nativeConfig, type) is { } specificConfig)
+                    specificConfig.DecodingMethod = (BarkoderNET.DecodingMethod)(int)method;
+            }
+
+            foreach (var (type, range) in config.GetLengthRanges())
+            {
+                // The native library rejects a range it can't take (ArgumentException): the other settings still apply
+                try
+                {
+                    if (GetSpecificConfig(nativeConfig, type) is { } specificConfig)
+                        specificConfig.SetLengthRange(range.Min, range.Max);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"[Barkoder] Length range {range.Min}..{range.Max} not applied to {type}: {ex.Message}");
+                }
+            }
         }
+
+        /// <summary>
+        /// The native per-symbology config of a decoder type.
+        /// </summary>
+        internal static BarkoderNET.SpecificConfig? GetSpecificConfig(BarkoderNET.Config c, SdkDecoderType type) => type switch
+        {
+            SdkDecoderType.Aztec => c.Aztec,
+            SdkDecoderType.AztecCompact => c.AztecCompact,
+            SdkDecoderType.QR => c.QR,
+            SdkDecoderType.QRMicro => c.QRMicro,
+            SdkDecoderType.Code128 => c.Code128,
+            SdkDecoderType.Code93 => c.Code93,
+            SdkDecoderType.Code39 => c.Code39,
+            SdkDecoderType.Codabar => c.Codabar,
+            SdkDecoderType.Code11 => c.Code11,
+            SdkDecoderType.Msi => c.Msi,
+            SdkDecoderType.UPCa => c.UpcA,
+            SdkDecoderType.UPCe => c.UpcE,
+            SdkDecoderType.UPCe1 => c.UpcE1,
+            SdkDecoderType.EAN13 => c.Ean13,
+            SdkDecoderType.EAN8 => c.Ean8,
+            SdkDecoderType.PDF417 => c.PDF417,
+            SdkDecoderType.PDF417Micro => c.PDF417Micro,
+            SdkDecoderType.DataMatrix => c.Datamatrix,
+            SdkDecoderType.Code25 => c.Code25,
+            SdkDecoderType.Interleaved2of5 => c.Interleaved25,
+            SdkDecoderType.ITF14 => c.ITF14,
+            SdkDecoderType.IATA25 => c.IATA25,
+            SdkDecoderType.Matrix25 => c.Matrix25,
+            SdkDecoderType.Datalogic25 => c.Datalogic25,
+            SdkDecoderType.COOP25 => c.COOP25,
+            SdkDecoderType.Code32 => c.Code32,
+            SdkDecoderType.Telepen => c.Telepen,
+            SdkDecoderType.DotCode => c.Dotcode,
+            SdkDecoderType.IDDocument => c.IDDocument,
+            SdkDecoderType.Databar14 => c.Databar14,
+            SdkDecoderType.DatabarLimited => c.DatabarLimited,
+            SdkDecoderType.DatabarExpanded => c.DatabarExpanded,
+            SdkDecoderType.PostalIMB => c.PostalIMB,
+            SdkDecoderType.Postnet => c.Postnet,
+            SdkDecoderType.Planet => c.Planet,
+            SdkDecoderType.AustralianPost => c.AustralianPost,
+            SdkDecoderType.RoyalMail => c.RoyalMail,
+            SdkDecoderType.KIX => c.KIX,
+            SdkDecoderType.JapanesePost => c.JapanesePost,
+            SdkDecoderType.MaxiCode => c.MaxiCode,
+            SdkDecoderType.OCRText => c.OCRText,
+            SdkDecoderType.RMQR => c.RMQR,
+            SdkDecoderType.Pharmacode => c.Pharmacode,
+            SdkDecoderType.PharmacodeTwoTrack => c.PharmacodeTwoTrack,
+            SdkDecoderType.UPU4State => c.UPU4State,
+            SdkDecoderType.CanadaPost => c.CanadaPost,
+            SdkDecoderType.HanXin => c.HanXin,
+            SdkDecoderType.Mailmark => c.Mailmark,
+            SdkDecoderType.CEPNet => c.CEPNet,
+            _ => null
+        };
 
     }
 }

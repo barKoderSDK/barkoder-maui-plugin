@@ -123,6 +123,26 @@ public class BarkoderView : View
         Handler?.Invoke(nameof(SetCustomOption), (optionName, optionValue));
     }
 
+    /// <summary>
+    /// Sets a custom decoder option that takes a string value. Android, iOS and Windows.
+    /// </summary>
+    public void SetCustomOptionString(string optionName, string optionValue)
+    {
+        Handler?.Invoke(nameof(SetCustomOptionString), (optionName, optionValue));
+    }
+
+    /// <summary>
+    /// The string value of a custom decoder option. Android, iOS and Windows (an empty string elsewhere).
+    /// </summary>
+    public string GetCustomOptionString(string optionName)
+    {
+#if ANDROID || WINDOWS || IOS || MACCATALYST
+        if (Handler is Controls.BarkoderViewHandler handler)
+            return handler.GetCustomOptionString(optionName);
+#endif
+        return string.Empty;
+    }
+
   
     public void SetDynamicExposure(int dynamicExposure)
     {
@@ -158,15 +178,6 @@ public class BarkoderView : View
     public void SetCentricFocusAndExposure(bool enabled)
     {
         Handler?.Invoke(nameof(SetCentricFocusAndExposure), enabled);
-    }
-
-    /// <summary>
-    /// Exposure compensation values, in EV (for example -1, 0, 1), that the camera uses in turn while scanning
-    /// (BarkoderView.setExposureCompensationSequence). An empty array turns it off. Android and iOS.
-    /// </summary>
-    public void SetExposureCompensationSequence(float[] sequence)
-    {
-        Handler?.Invoke(nameof(BarkoderView.SetExposureCompensationSequenceRequested), sequence ?? Array.Empty<float>());
     }
 
     public void SetUPCE1expandToUPCA(bool enabled)
@@ -288,11 +299,69 @@ public class BarkoderView : View
     public event EventHandler<BarcodeRangeEventArg>? SetBarcodeTypeLengthRangeRequested;
     public event EventHandler<string>? ConfigureBarkoderRequested;
     public event EventHandler<string>? SetCameraByIdRequested;
+
+    // SDK 1.7.3 decoder settings. Android, iOS and Windows.
+    public event EventHandler<string>? SetScanLayoutRequested;
+    public event EventHandler<int>? SetCode128DeblurRequested;
+    public event EventHandler<int>? SetQRDeblurRequested;
+    public event EventHandler<int>? SetQREffortRequested;
+    public event EventHandler<int>? SetQRSmartGridRequested;
+    public event EventHandler<int>? SetDatamatrixDeblurRequested;
+    public event EventHandler<int>? SetDatamatrixEffortRequested;
+    public event EventHandler<int>? SetDatamatrixSmartGridRequested;
+    public event EventHandler<int>? SetAztecDeblurRequested;
+    public event EventHandler<int>? SetAztecSmartGridRequested;
+    public event EventHandler<int>? SetPDF417DeblurRequested;
+    public event EventHandler<int>? SetPDF417EffortRequested;
+    public event EventHandler<string[]>? SetOCRTextLanguagesRequested;
+    public event EventHandler<int>? SetDecodingTimeoutMsRequested;
+    public event EventHandler<BarcodeDecodingMethodEventArgs>? SetBarcodeTypeDecodingMethodRequested;
+    public event EventHandler<bool>? SetShowFrameCandidatesRequested;
+    public event EventHandler? ResetScanLayoutRequested;
+    public event EventHandler<float[]>? SetExposureCompensationSequenceRequested;
+    public event EventHandler? AcceptScanLayoutRequested;
+    public event EventHandler<ScanLayoutButtonsEventArgs>? ConfigureScanLayoutButtonsRequested;
+
+    /// <summary>
+    /// Raised on the main thread when the scan layout's state changes: fields read, missing, whether it can be
+    /// accepted or reset. Raised once ConfigureScanLayoutButtons has been called. Android, iOS and Windows.
+    /// </summary>
+    public event EventHandler<ScanLayoutState>? ScanLayoutStateChanged;
+
+    internal void RaiseScanLayoutStateChanged(ScanLayoutState state)
+    {
+        ScanLayoutStateChanged?.Invoke(this, state);
+    }
+
+    // SDK 1.7.3 settings: Android, iOS and Windows
+    public event EventHandler<double>? SetLocationCornerRadiusRequested;
     public event EventHandler<int>? SetResultConfirmationCountRequested;
     public event EventHandler<int>? SetResultConfirmationMinDurationMsRequested;
     public event EventHandler<int>? SetResultConfirmationTimeoutMsRequested;
+    public event EventHandler<double>? SetARLocationTransitionAccelerationRequested;
+    public event EventHandler<double>? SetARLocationTransitionDecelerationRequested;
+    public event EventHandler<bool>? SetARUseGyroscopeRequested;
+    public event EventHandler<bool>? SetARHideOutsideScanAreaRequested;
+    public event EventHandler<bool>? SetARSkipTrackedRegionsRequested;
+    public event EventHandler<int>? SetARSkipRefreshMsRequested;
+    public event EventHandler<int>? SetARSkipMaxResultsRequested;
+    public event EventHandler<double>? SetARSkipMaxSpeedPercentRequested;
+    public event EventHandler<bool>? SetARSkipLookWhileMovingRequested;
+    public event EventHandler<bool>? SetARShowSkippedShadeRequested;
+    public event EventHandler<int>? SetARAppearDurationMsRequested;
+    public event EventHandler<int>? SetARAppearStartPercentRequested;
+    public event EventHandler<int>? SetARAppearCurveRequested;
+    public event EventHandler<double>? SetARCornerRadiusRequested;
+    public event EventHandler<double>? SetARRevealMaxSpeedPercentRequested;
+    public event EventHandler<double>? SetARGlideMaxJumpRequested;
+    public event EventHandler<int>? SetARPredictionMaxMsRequested;
+    public event EventHandler<int>? SetARDecodingTimeoutMsRequested;
+    public event EventHandler<bool>? SetARScanLayoutAutoAcceptRequested;
+    public event EventHandler<bool>? SetARScanLayoutTextInsideRequested;
+    public event EventHandler<int>? SetROIExposureMeteringRequested;
+
+    // SDK 1.7.3 settings: Android, iOS and Windows
     public event EventHandler<int>? SetResultConfirmationResetOnNewBarcodeMsRequested;
-    public event EventHandler<float[]>? SetExposureCompensationSequenceRequested;
 
     // Bindable properties
 
@@ -652,20 +721,6 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
     , typeof(BarkoderView)
     , 0);
 
-    // Defaults are Android SDK's. Until the app sets one, the handler gives the view the SDK's own value when it
-    // connects (iOS SDK's resultConfirmationTimeoutMs default is 3000).
-    public static BindableProperty ResultConfirmationCountProperty =
-        BindableProperty.Create(nameof(ResultConfirmationCount), typeof(int), typeof(BarkoderView), 1);
-
-    public static BindableProperty ResultConfirmationMinDurationMsProperty =
-        BindableProperty.Create(nameof(ResultConfirmationMinDurationMs), typeof(int), typeof(BarkoderView), 0);
-
-    public static BindableProperty ResultConfirmationTimeoutMsProperty =
-        BindableProperty.Create(nameof(ResultConfirmationTimeoutMs), typeof(int), typeof(BarkoderView), 1000);
-
-    public static BindableProperty ResultConfirmationResetOnNewBarcodeMsProperty =
-        BindableProperty.Create(nameof(ResultConfirmationResetOnNewBarcodeMs), typeof(int), typeof(BarkoderView), 0);
-
     public static BindableProperty PowerSavingModeProperty = BindableProperty.Create(nameof(PowerSavingMode)
   , typeof(int)
   , typeof(BarkoderView)
@@ -693,6 +748,128 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
 
     public static readonly BindableProperty IsQRMicroDpmModeEnabledProperty =
         BindableProperty.Create(nameof(IsQRMicroDpmModeEnabled), typeof(bool), typeof(BarkoderView), false);
+
+    // SDK 1.7.3 decoder settings (Android, iOS and Windows). The defaults are the SDK's own.
+    public static BindableProperty ScanLayoutProperty =
+        BindableProperty.Create(nameof(ScanLayout), typeof(string), typeof(BarkoderView), string.Empty);
+
+    public static BindableProperty Code128DeblurProperty =
+        BindableProperty.Create(nameof(Code128Deblur), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty QRDeblurProperty =
+        BindableProperty.Create(nameof(QRDeblur), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty QREffortProperty =
+        BindableProperty.Create(nameof(QREffort), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty QRSmartGridProperty =
+        BindableProperty.Create(nameof(QRSmartGrid), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty DatamatrixDeblurProperty =
+        BindableProperty.Create(nameof(DatamatrixDeblur), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty DatamatrixEffortProperty =
+        BindableProperty.Create(nameof(DatamatrixEffort), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty DatamatrixSmartGridProperty =
+        BindableProperty.Create(nameof(DatamatrixSmartGrid), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty AztecDeblurProperty =
+        BindableProperty.Create(nameof(AztecDeblur), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty AztecSmartGridProperty =
+        BindableProperty.Create(nameof(AztecSmartGrid), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty PDF417DeblurProperty =
+        BindableProperty.Create(nameof(PDF417Deblur), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty PDF417EffortProperty =
+        BindableProperty.Create(nameof(PDF417Effort), typeof(int), typeof(BarkoderView), -1);
+
+    public static BindableProperty OCRTextLanguagesProperty =
+        BindableProperty.Create(nameof(OCRTextLanguages), typeof(string[]), typeof(BarkoderView), Array.Empty<string>());
+
+    public static BindableProperty DecodingTimeoutMsProperty =
+        BindableProperty.Create(nameof(DecodingTimeoutMs), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty LocationCornerRadiusProperty =
+        BindableProperty.Create(nameof(LocationCornerRadius), typeof(double), typeof(BarkoderView), 4.0);
+
+    public static BindableProperty ResultConfirmationCountProperty =
+        BindableProperty.Create(nameof(ResultConfirmationCount), typeof(int), typeof(BarkoderView), 1);
+
+    public static BindableProperty ResultConfirmationMinDurationMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationMinDurationMs), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty ResultConfirmationTimeoutMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationTimeoutMs), typeof(int), typeof(BarkoderView), 1000);
+
+    public static BindableProperty ARLocationTransitionAccelerationProperty =
+        BindableProperty.Create(nameof(ARLocationTransitionAcceleration), typeof(double), typeof(BarkoderView), 0.3);
+
+    public static BindableProperty ARLocationTransitionDecelerationProperty =
+        BindableProperty.Create(nameof(ARLocationTransitionDeceleration), typeof(double), typeof(BarkoderView), 0.5);
+
+    public static BindableProperty ARUseGyroscopeProperty =
+        BindableProperty.Create(nameof(ARUseGyroscope), typeof(bool), typeof(BarkoderView), false);
+
+    public static BindableProperty ARHideOutsideScanAreaProperty =
+        BindableProperty.Create(nameof(ARHideOutsideScanArea), typeof(bool), typeof(BarkoderView), true);
+
+    public static BindableProperty ARSkipTrackedRegionsProperty =
+        BindableProperty.Create(nameof(ARSkipTrackedRegions), typeof(bool), typeof(BarkoderView), false);
+
+    public static BindableProperty ARSkipRefreshMsProperty =
+        BindableProperty.Create(nameof(ARSkipRefreshMs), typeof(int), typeof(BarkoderView), 1500);
+
+    public static BindableProperty ARSkipMaxResultsProperty =
+        BindableProperty.Create(nameof(ARSkipMaxResults), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty ARSkipMaxSpeedPercentProperty =
+        BindableProperty.Create(nameof(ARSkipMaxSpeedPercent), typeof(double), typeof(BarkoderView), 5.0);
+
+    public static BindableProperty ARSkipLookWhileMovingProperty =
+        BindableProperty.Create(nameof(ARSkipLookWhileMoving), typeof(bool), typeof(BarkoderView), false);
+
+    public static BindableProperty ARShowSkippedShadeProperty =
+        BindableProperty.Create(nameof(ARShowSkippedShade), typeof(bool), typeof(BarkoderView), true);
+
+    public static BindableProperty ARAppearDurationMsProperty =
+        BindableProperty.Create(nameof(ARAppearDurationMs), typeof(int), typeof(BarkoderView), 150);
+
+    public static BindableProperty ARAppearStartPercentProperty =
+        BindableProperty.Create(nameof(ARAppearStartPercent), typeof(int), typeof(BarkoderView), 108);
+
+    public static BindableProperty ARAppearCurveProperty =
+        BindableProperty.Create(nameof(ARAppearCurve), typeof(int), typeof(BarkoderView), 0);
+
+    public static BindableProperty ARCornerRadiusProperty =
+        BindableProperty.Create(nameof(ARCornerRadius), typeof(double), typeof(BarkoderView), 4.0);
+
+    public static BindableProperty ARRevealMaxSpeedPercentProperty =
+        BindableProperty.Create(nameof(ARRevealMaxSpeedPercent), typeof(double), typeof(BarkoderView), 2.0);
+
+    public static BindableProperty ARGlideMaxJumpProperty =
+        BindableProperty.Create(nameof(ARGlideMaxJump), typeof(double), typeof(BarkoderView), 2.0);
+
+    public static BindableProperty ARPredictionMaxMsProperty =
+        BindableProperty.Create(nameof(ARPredictionMaxMs), typeof(int), typeof(BarkoderView), 120);
+
+    public static BindableProperty ARDecodingTimeoutMsProperty =
+        BindableProperty.Create(nameof(ARDecodingTimeoutMs), typeof(int), typeof(BarkoderView), 400);
+
+    public static BindableProperty ARScanLayoutAutoAcceptProperty =
+        BindableProperty.Create(nameof(ARScanLayoutAutoAccept), typeof(bool), typeof(BarkoderView), false);
+
+    public static BindableProperty ARScanLayoutTextInsideProperty =
+        BindableProperty.Create(nameof(ARScanLayoutTextInside), typeof(bool), typeof(BarkoderView), true);
+
+    public static BindableProperty ROIExposureMeteringProperty =
+        BindableProperty.Create(nameof(ROIExposureMetering), typeof(int), typeof(BarkoderView), 0);
+
+    // SDK 1.7.3 settings: Android, iOS and Windows. The defaults are the SDK's own.
+    public static BindableProperty ResultConfirmationResetOnNewBarcodeMsProperty =
+        BindableProperty.Create(nameof(ResultConfirmationResetOnNewBarcodeMs), typeof(int), typeof(BarkoderView), 0);
 
 
     // Properties
@@ -1277,6 +1454,547 @@ public static BindableProperty RegionOfInterestVisibleProperty = BindablePropert
         set => SetValue(IsQRMicroDpmModeEnabledProperty, value);
     }
 
+    /// <summary>
+    /// The scan layout the decoder reads its fields by; results of it come back as <see cref="BarcodeType.Layout"/>.
+    /// Empty (the default) means no scan layout. Android, iOS and Windows.
+    /// </summary>
+    public string ScanLayout
+    {
+        get => (string)GetValue(ScanLayoutProperty);
+        set
+        {
+            SetValue(ScanLayoutProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetScanLayoutRequested), value ?? string.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Deblur level for Code 128 (SDK default 0). Android, iOS and Windows.
+    /// </summary>
+    public int Code128Deblur
+    {
+        get => (int)GetValue(Code128DeblurProperty);
+        set
+        {
+            SetValue(Code128DeblurProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetCode128DeblurRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Deblur level for QR (SDK default 0). Android, iOS and Windows.
+    /// </summary>
+    public int QRDeblur
+    {
+        get => (int)GetValue(QRDeblurProperty);
+        set
+        {
+            SetValue(QRDeblurProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetQRDeblurRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Decoding effort for QR (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int QREffort
+    {
+        get => (int)GetValue(QREffortProperty);
+        set
+        {
+            SetValue(QREffortProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetQREffortRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Smart grid for QR (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int QRSmartGrid
+    {
+        get => (int)GetValue(QRSmartGridProperty);
+        set
+        {
+            SetValue(QRSmartGridProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetQRSmartGridRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Deblur level for Datamatrix (SDK default 0). Android, iOS and Windows.
+    /// </summary>
+    public int DatamatrixDeblur
+    {
+        get => (int)GetValue(DatamatrixDeblurProperty);
+        set
+        {
+            SetValue(DatamatrixDeblurProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetDatamatrixDeblurRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Decoding effort for Datamatrix (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int DatamatrixEffort
+    {
+        get => (int)GetValue(DatamatrixEffortProperty);
+        set
+        {
+            SetValue(DatamatrixEffortProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetDatamatrixEffortRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Smart grid for Datamatrix (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int DatamatrixSmartGrid
+    {
+        get => (int)GetValue(DatamatrixSmartGridProperty);
+        set
+        {
+            SetValue(DatamatrixSmartGridProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetDatamatrixSmartGridRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Deblur level for Aztec (SDK default 0). Android, iOS and Windows.
+    /// </summary>
+    public int AztecDeblur
+    {
+        get => (int)GetValue(AztecDeblurProperty);
+        set
+        {
+            SetValue(AztecDeblurProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetAztecDeblurRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Smart grid for Aztec (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int AztecSmartGrid
+    {
+        get => (int)GetValue(AztecSmartGridProperty);
+        set
+        {
+            SetValue(AztecSmartGridProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetAztecSmartGridRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Deblur level for PDF417 (SDK default 0). Android, iOS and Windows.
+    /// </summary>
+    public int PDF417Deblur
+    {
+        get => (int)GetValue(PDF417DeblurProperty);
+        set
+        {
+            SetValue(PDF417DeblurProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetPDF417DeblurRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// Decoding effort for PDF417 (SDK default -1). Android, iOS and Windows.
+    /// </summary>
+    public int PDF417Effort
+    {
+        get => (int)GetValue(PDF417EffortProperty);
+        set
+        {
+            SetValue(PDF417EffortProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetPDF417EffortRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The languages OCR Text reads (empty by default, as in the SDK). Android, iOS and Windows.
+    /// </summary>
+    public string[] OCRTextLanguages
+    {
+        get => (string[])GetValue(OCRTextLanguagesProperty);
+        set
+        {
+            var languages = value ?? Array.Empty<string>();
+            SetValue(OCRTextLanguagesProperty, languages);
+            Handler?.Invoke(nameof(BarkoderView.SetOCRTextLanguagesRequested), languages);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's decoder Config.decodingTimeoutMs (default 0, no limit): the time limit of one frame's decoding, in
+    /// milliseconds; when it is up, the frame gives the results read so far. In AR mode without a scan layout the
+    /// <see cref="ARDecodingTimeoutMs"/> applies instead. Android, iOS and Windows.
+    /// </summary>
+    public int DecodingTimeoutMs
+    {
+        get => (int)GetValue(DecodingTimeoutMsProperty);
+        set
+        {
+            SetValue(DecodingTimeoutMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetDecodingTimeoutMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderConfig.LocationCornerRadius (default 4.0). Android, iOS and Windows.
+    /// </summary>
+    public double LocationCornerRadius
+    {
+        get => (double)GetValue(LocationCornerRadiusProperty);
+        set
+        {
+            SetValue(LocationCornerRadiusProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetLocationCornerRadiusRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderConfig.ResultConfirmationCount (default 1). Android, iOS and Windows.
+    /// </summary>
+    public int ResultConfirmationCount
+    {
+        get => (int)GetValue(ResultConfirmationCountProperty);
+        set
+        {
+            SetValue(ResultConfirmationCountProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationCountRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderConfig.ResultConfirmationMinDurationMs (default 0). Android, iOS and Windows.
+    /// </summary>
+    public int ResultConfirmationMinDurationMs
+    {
+        get => (int)GetValue(ResultConfirmationMinDurationMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationMinDurationMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationMinDurationMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderConfig.ResultConfirmationTimeoutMs (default 1000). Android, iOS and Windows.
+    /// </summary>
+    public int ResultConfirmationTimeoutMs
+    {
+        get => (int)GetValue(ResultConfirmationTimeoutMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationTimeoutMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationTimeoutMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.LocationTransitionAcceleration (default 0.3). Android, iOS and Windows.
+    /// </summary>
+    public double ARLocationTransitionAcceleration
+    {
+        get => (double)GetValue(ARLocationTransitionAccelerationProperty);
+        set
+        {
+            SetValue(ARLocationTransitionAccelerationProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARLocationTransitionAccelerationRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.LocationTransitionDeceleration (default 0.5). Android, iOS and Windows.
+    /// </summary>
+    public double ARLocationTransitionDeceleration
+    {
+        get => (double)GetValue(ARLocationTransitionDecelerationProperty);
+        set
+        {
+            SetValue(ARLocationTransitionDecelerationProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARLocationTransitionDecelerationRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.UseGyroscope (default false). Android, iOS and Windows:
+    /// Windows keeps the value (desktop cameras have no gyroscope: no effect there).
+    /// </summary>
+    public bool ARUseGyroscope
+    {
+        get => (bool)GetValue(ARUseGyroscopeProperty);
+        set
+        {
+            SetValue(ARUseGyroscopeProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARUseGyroscopeRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.HideOutsideScanArea (default true). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public bool ARHideOutsideScanArea
+    {
+        get => (bool)GetValue(ARHideOutsideScanAreaProperty);
+        set
+        {
+            SetValue(ARHideOutsideScanAreaProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARHideOutsideScanAreaRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.SkipTrackedRegions (default false). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public bool ARSkipTrackedRegions
+    {
+        get => (bool)GetValue(ARSkipTrackedRegionsProperty);
+        set
+        {
+            SetValue(ARSkipTrackedRegionsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARSkipTrackedRegionsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.SkipRefreshMs (default 1500). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public int ARSkipRefreshMs
+    {
+        get => (int)GetValue(ARSkipRefreshMsProperty);
+        set
+        {
+            SetValue(ARSkipRefreshMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARSkipRefreshMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.SkipMaxResults (default 0). Android, iOS and Windows:
+    /// Windows keeps the value, but its AR tracker does not use it yet.
+    /// </summary>
+    public int ARSkipMaxResults
+    {
+        get => (int)GetValue(ARSkipMaxResultsProperty);
+        set
+        {
+            SetValue(ARSkipMaxResultsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARSkipMaxResultsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.SkipMaxSpeedPercent (default 5.0). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public double ARSkipMaxSpeedPercent
+    {
+        get => (double)GetValue(ARSkipMaxSpeedPercentProperty);
+        set
+        {
+            SetValue(ARSkipMaxSpeedPercentProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARSkipMaxSpeedPercentRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.SkipLookWhileMoving (default false). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public bool ARSkipLookWhileMoving
+    {
+        get => (bool)GetValue(ARSkipLookWhileMovingProperty);
+        set
+        {
+            SetValue(ARSkipLookWhileMovingProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARSkipLookWhileMovingRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.ShowSkippedShade (default true). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public bool ARShowSkippedShade
+    {
+        get => (bool)GetValue(ARShowSkippedShadeProperty);
+        set
+        {
+            SetValue(ARShowSkippedShadeProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARShowSkippedShadeRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.AppearDurationMs (default 150). Android, iOS and Windows.
+    /// </summary>
+    public int ARAppearDurationMs
+    {
+        get => (int)GetValue(ARAppearDurationMsProperty);
+        set
+        {
+            SetValue(ARAppearDurationMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARAppearDurationMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.AppearStartPercent (default 108). Android, iOS and Windows.
+    /// </summary>
+    public int ARAppearStartPercent
+    {
+        get => (int)GetValue(ARAppearStartPercentProperty);
+        set
+        {
+            SetValue(ARAppearStartPercentProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARAppearStartPercentRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.AppearCurve (default 0). Android, iOS and Windows.
+    /// </summary>
+    public int ARAppearCurve
+    {
+        get => (int)GetValue(ARAppearCurveProperty);
+        set
+        {
+            SetValue(ARAppearCurveProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARAppearCurveRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.CornerRadius (default 4.0). Android, iOS and Windows.
+    /// </summary>
+    public double ARCornerRadius
+    {
+        get => (double)GetValue(ARCornerRadiusProperty);
+        set
+        {
+            SetValue(ARCornerRadiusProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARCornerRadiusRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.RevealMaxSpeedPercent (default 2.0). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public double ARRevealMaxSpeedPercent
+    {
+        get => (double)GetValue(ARRevealMaxSpeedPercentProperty);
+        set
+        {
+            SetValue(ARRevealMaxSpeedPercentProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARRevealMaxSpeedPercentRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.GlideMaxJump (default 2.0). Android, iOS and Windows.
+    /// </summary>
+    public double ARGlideMaxJump
+    {
+        get => (double)GetValue(ARGlideMaxJumpProperty);
+        set
+        {
+            SetValue(ARGlideMaxJumpProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARGlideMaxJumpRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.PredictionMaxMs (default 120). Android, iOS and Windows:
+    /// Windows: with its AR tracker (bktrack.dll).
+    /// </summary>
+    public int ARPredictionMaxMs
+    {
+        get => (int)GetValue(ARPredictionMaxMsProperty);
+        set
+        {
+            SetValue(ARPredictionMaxMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARPredictionMaxMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.DecodingTimeoutMs (default 400): the time limit of one camera frame's decoding in AR
+    /// mode, in milliseconds; when it is up, the frame gives the results read so far. 0: no limit. The SDK does not
+    /// apply it while a scan layout is set. Android, iOS and Windows (Windows: given to the native decoder's
+    /// Config.DecodingTimeoutMs in AR mode).
+    /// </summary>
+    public int ARDecodingTimeoutMs
+    {
+        get => (int)GetValue(ARDecodingTimeoutMsProperty);
+        set
+        {
+            SetValue(ARDecodingTimeoutMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARDecodingTimeoutMsRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.ScanLayoutAutoAccept (default false). Android, iOS and Windows.
+    /// </summary>
+    public bool ARScanLayoutAutoAccept
+    {
+        get => (bool)GetValue(ARScanLayoutAutoAcceptProperty);
+        set
+        {
+            SetValue(ARScanLayoutAutoAcceptProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARScanLayoutAutoAcceptRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderArConfig.ScanLayoutTextInside (default true). Android and iOS (Windows keeps the value: its
+    /// preview outlines the fields, without their text).
+    /// </summary>
+    public bool ARScanLayoutTextInside
+    {
+        get => (bool)GetValue(ARScanLayoutTextInsideProperty);
+        set
+        {
+            SetValue(ARScanLayoutTextInsideProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetARScanLayoutTextInsideRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderView.ROIExposureMetering (default 0). Android, iOS and Windows (the iOS SDK has a setter only:
+    /// there this gives back the value last set).
+    /// </summary>
+    public int ROIExposureMetering
+    {
+        get => (int)GetValue(ROIExposureMeteringProperty);
+        set
+        {
+            SetValue(ROIExposureMeteringProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetROIExposureMeteringRequested), value);
+        }
+    }
+
+    /// <summary>
+    /// The SDK's BarkoderConfig.ResultConfirmationResetOnNewBarcodeMs (default 0, off): while
+    /// <see cref="ResultConfirmationCount"/> waits for more reads of a barcode, its count starts over when it has not
+    /// been read for this long while other barcodes are. Android, iOS and Windows.
+    /// </summary>
+    public int ResultConfirmationResetOnNewBarcodeMs
+    {
+        get => (int)GetValue(ResultConfirmationResetOnNewBarcodeMsProperty);
+        set
+        {
+            SetValue(ResultConfirmationResetOnNewBarcodeMsProperty, value);
+            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationResetOnNewBarcodeMsRequested), value);
+        }
+    }
+
 
 /// <summary>
 /// Sets or retrieves the value indicating whether deblurring is enabled for UPC/EAN barcodes.
@@ -1505,64 +2223,6 @@ public bool UpcEanDeblurEnabled
         {
             SetValue(ThresholdBetweenDuplicatesScansProperty, value);
             Handler?.Invoke(nameof(BarkoderView.SetThresholdBetweenDuplicatesScansRequested), value);
-        }
-    }
-
-    /// <summary>
-    /// How many times a barcode has to be read before it is returned as a result (BarkoderConfig.resultConfirmationCount,
-    /// default 1: the first read). Android and iOS.
-    /// </summary>
-    public int ResultConfirmationCount
-    {
-        get => (int)GetValue(ResultConfirmationCountProperty);
-        set
-        {
-            SetValue(ResultConfirmationCountProperty, value);
-            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationCountRequested), value);
-        }
-    }
-
-    /// <summary>
-    /// The least time, in milliseconds, between a barcode's first read and its confirmation
-    /// (BarkoderConfig.resultConfirmationMinDurationMs, default 0). Android and iOS.
-    /// </summary>
-    public int ResultConfirmationMinDurationMs
-    {
-        get => (int)GetValue(ResultConfirmationMinDurationMsProperty);
-        set
-        {
-            SetValue(ResultConfirmationMinDurationMsProperty, value);
-            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationMinDurationMsRequested), value);
-        }
-    }
-
-    /// <summary>
-    /// How long, in milliseconds, a barcode's reads count towards <see cref="ResultConfirmationCount"/> before they are
-    /// dropped (BarkoderConfig.resultConfirmationTimeoutMs). The SDK's default differs: 1000 on Android, 3000 on iOS;
-    /// until the app sets it, this property takes the SDK's value when the view is connected. Android and iOS.
-    /// </summary>
-    public int ResultConfirmationTimeoutMs
-    {
-        get => (int)GetValue(ResultConfirmationTimeoutMsProperty);
-        set
-        {
-            SetValue(ResultConfirmationTimeoutMsProperty, value);
-            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationTimeoutMsRequested), value);
-        }
-    }
-
-    /// <summary>
-    /// While <see cref="ResultConfirmationCount"/> waits for more reads of a barcode, its count starts over when it has
-    /// not been read for this many milliseconds while other barcodes are
-    /// (BarkoderConfig.resultConfirmationResetOnNewBarcodeMs, default 0: off). Android and iOS.
-    /// </summary>
-    public int ResultConfirmationResetOnNewBarcodeMs
-    {
-        get => (int)GetValue(ResultConfirmationResetOnNewBarcodeMsProperty);
-        set
-        {
-            SetValue(ResultConfirmationResetOnNewBarcodeMsProperty, value);
-            Handler?.Invoke(nameof(BarkoderView.SetResultConfirmationResetOnNewBarcodeMsRequested), value);
         }
     }
 
@@ -2223,38 +2883,6 @@ public bool UpcEanDeblurEnabled
         ThresholdBetweenDuplicatesScans = thresholdBetweenDuplicatesScans;
     }
 
-    /// <summary>
-    /// Sets <see cref="ResultConfirmationCount"/>.
-    /// </summary>
-    public void SetResultConfirmationCount(int resultConfirmationCount)
-    {
-        ResultConfirmationCount = resultConfirmationCount;
-    }
-
-    /// <summary>
-    /// Sets <see cref="ResultConfirmationMinDurationMs"/>.
-    /// </summary>
-    public void SetResultConfirmationMinDurationMs(int resultConfirmationMinDurationMs)
-    {
-        ResultConfirmationMinDurationMs = resultConfirmationMinDurationMs;
-    }
-
-    /// <summary>
-    /// Sets <see cref="ResultConfirmationTimeoutMs"/>.
-    /// </summary>
-    public void SetResultConfirmationTimeoutMs(int resultConfirmationTimeoutMs)
-    {
-        ResultConfirmationTimeoutMs = resultConfirmationTimeoutMs;
-    }
-
-    /// <summary>
-    /// Sets <see cref="ResultConfirmationResetOnNewBarcodeMs"/>.
-    /// </summary>
-    public void SetResultConfirmationResetOnNewBarcodeMs(int resultConfirmationResetOnNewBarcodeMs)
-    {
-        ResultConfirmationResetOnNewBarcodeMs = resultConfirmationResetOnNewBarcodeMs;
-    }
-
 
     public void SetPowerSavingMode(int powerSavingMode)
     {
@@ -2264,6 +2892,320 @@ public bool UpcEanDeblurEnabled
     public void SetEnableComposite(int enableComposite)
     {
         EnableComposite = enableComposite;
+    }
+
+    // SDK 1.7.3 decoder settings. Android, iOS and Windows.
+
+    public void SetScanLayout(string scanLayout)
+    {
+        ScanLayout = scanLayout;
+    }
+
+    public void SetCode128Deblur(int deblur)
+    {
+        Code128Deblur = deblur;
+    }
+
+    public void SetQRDeblur(int deblur)
+    {
+        QRDeblur = deblur;
+    }
+
+    public void SetQREffort(int effort)
+    {
+        QREffort = effort;
+    }
+
+    public void SetQRSmartGrid(int smartGrid)
+    {
+        QRSmartGrid = smartGrid;
+    }
+
+    public void SetDatamatrixDeblur(int deblur)
+    {
+        DatamatrixDeblur = deblur;
+    }
+
+    public void SetDatamatrixEffort(int effort)
+    {
+        DatamatrixEffort = effort;
+    }
+
+    public void SetDatamatrixSmartGrid(int smartGrid)
+    {
+        DatamatrixSmartGrid = smartGrid;
+    }
+
+    public void SetAztecDeblur(int deblur)
+    {
+        AztecDeblur = deblur;
+    }
+
+    public void SetAztecSmartGrid(int smartGrid)
+    {
+        AztecSmartGrid = smartGrid;
+    }
+
+    public void SetPDF417Deblur(int deblur)
+    {
+        PDF417Deblur = deblur;
+    }
+
+    public void SetPDF417Effort(int effort)
+    {
+        PDF417Effort = effort;
+    }
+
+    public void SetOCRTextLanguages(string[] languages)
+    {
+        OCRTextLanguages = languages;
+    }
+
+    /// <summary>
+    /// Sets the time limit of one frame's decoding, in milliseconds (the decoder Config.decodingTimeoutMs, default 0:
+    /// no limit). In AR mode without a scan layout <see cref="SetARDecodingTimeoutMs"/> applies instead. Android, iOS
+    /// and Windows.
+    /// </summary>
+    public void SetDecodingTimeoutMs(int decodingTimeoutMs)
+    {
+        DecodingTimeoutMs = decodingTimeoutMs;
+    }
+
+    /// <summary>
+    /// The time limit of one frame's decoding, in milliseconds, as the SDK has it now (a JSON config or template may
+    /// have changed it); the DecodingTimeoutMs property's value while the view has no handler.
+    /// </summary>
+    public int GetDecodingTimeoutMs()
+    {
+#if ANDROID || WINDOWS || IOS || MACCATALYST
+        if (Handler is Controls.BarkoderViewHandler handler && handler.GetDecodingTimeoutMs() is int value)
+            return value;
+#endif
+        return DecodingTimeoutMs;
+    }
+
+    /// <summary>
+    /// Shows the frame candidates (BarkoderConfig.showFrameCandidates, SDK default off): the scanner draws a gray box
+    /// where it sees a code it keeps trying to read. Call it once the view is on screen. Android, iOS and Windows.
+    /// </summary>
+    /// <param name="enabled">True to show the frame candidates, false to hide them.</param>
+    public void SetShowFrameCandidates(bool enabled)
+    {
+        Handler?.Invoke(nameof(BarkoderView.SetShowFrameCandidatesRequested), enabled);
+    }
+
+    /// <summary>
+    /// Whether the frame candidates are shown (BarkoderConfig.isShowFrameCandidatesEnabled), read from the scanner;
+    /// false before the view is on screen. Android, iOS and Windows (false elsewhere).
+    /// </summary>
+    public bool IsShowFrameCandidatesEnabled()
+    {
+#if ANDROID || WINDOWS || IOS || MACCATALYST
+        if (Handler is Controls.BarkoderViewHandler handler)
+            return handler.IsShowFrameCandidatesEnabled();
+#endif
+        return false;
+    }
+
+    public void SetLocationCornerRadius(double locationCornerRadius)
+    {
+        LocationCornerRadius = locationCornerRadius;
+    }
+
+    public void SetResultConfirmationCount(int resultConfirmationCount)
+    {
+        ResultConfirmationCount = resultConfirmationCount;
+    }
+
+    public void SetResultConfirmationMinDurationMs(int resultConfirmationMinDurationMs)
+    {
+        ResultConfirmationMinDurationMs = resultConfirmationMinDurationMs;
+    }
+
+    public void SetResultConfirmationTimeoutMs(int resultConfirmationTimeoutMs)
+    {
+        ResultConfirmationTimeoutMs = resultConfirmationTimeoutMs;
+    }
+
+    public void SetARLocationTransitionAcceleration(double arLocationTransitionAcceleration)
+    {
+        ARLocationTransitionAcceleration = arLocationTransitionAcceleration;
+    }
+
+    public void SetARLocationTransitionDeceleration(double arLocationTransitionDeceleration)
+    {
+        ARLocationTransitionDeceleration = arLocationTransitionDeceleration;
+    }
+
+    public void SetARUseGyroscope(bool arUseGyroscope)
+    {
+        ARUseGyroscope = arUseGyroscope;
+    }
+
+    public void SetARHideOutsideScanArea(bool arHideOutsideScanArea)
+    {
+        ARHideOutsideScanArea = arHideOutsideScanArea;
+    }
+
+    public void SetARSkipTrackedRegions(bool arSkipTrackedRegions)
+    {
+        ARSkipTrackedRegions = arSkipTrackedRegions;
+    }
+
+    public void SetARSkipRefreshMs(int arSkipRefreshMs)
+    {
+        ARSkipRefreshMs = arSkipRefreshMs;
+    }
+
+    public void SetARSkipMaxResults(int arSkipMaxResults)
+    {
+        ARSkipMaxResults = arSkipMaxResults;
+    }
+
+    public void SetARSkipMaxSpeedPercent(double arSkipMaxSpeedPercent)
+    {
+        ARSkipMaxSpeedPercent = arSkipMaxSpeedPercent;
+    }
+
+    public void SetARSkipLookWhileMoving(bool arSkipLookWhileMoving)
+    {
+        ARSkipLookWhileMoving = arSkipLookWhileMoving;
+    }
+
+    public void SetARShowSkippedShade(bool arShowSkippedShade)
+    {
+        ARShowSkippedShade = arShowSkippedShade;
+    }
+
+    public void SetARAppearDurationMs(int arAppearDurationMs)
+    {
+        ARAppearDurationMs = arAppearDurationMs;
+    }
+
+    public void SetARAppearStartPercent(int arAppearStartPercent)
+    {
+        ARAppearStartPercent = arAppearStartPercent;
+    }
+
+    public void SetARAppearCurve(int arAppearCurve)
+    {
+        ARAppearCurve = arAppearCurve;
+    }
+
+    public void SetARCornerRadius(double arCornerRadius)
+    {
+        ARCornerRadius = arCornerRadius;
+    }
+
+    public void SetARRevealMaxSpeedPercent(double arRevealMaxSpeedPercent)
+    {
+        ARRevealMaxSpeedPercent = arRevealMaxSpeedPercent;
+    }
+
+    public void SetARGlideMaxJump(double arGlideMaxJump)
+    {
+        ARGlideMaxJump = arGlideMaxJump;
+    }
+
+    public void SetARPredictionMaxMs(int arPredictionMaxMs)
+    {
+        ARPredictionMaxMs = arPredictionMaxMs;
+    }
+
+    /// <summary>
+    /// Sets the time limit of one camera frame's decoding in AR mode, in milliseconds (BarkoderArConfig.DecodingTimeoutMs,
+    /// default 400); 0: no limit. Android, iOS and Windows.
+    /// </summary>
+    public void SetARDecodingTimeoutMs(int arDecodingTimeoutMs)
+    {
+        ARDecodingTimeoutMs = arDecodingTimeoutMs;
+    }
+
+    /// <summary>
+    /// The time limit of one camera frame's decoding in AR mode, in milliseconds, as the SDK has it now (a JSON config or
+    /// template may have changed it); the ARDecodingTimeoutMs property's value while the view has no handler.
+    /// </summary>
+    public int GetARDecodingTimeoutMs()
+    {
+#if ANDROID || WINDOWS || IOS || MACCATALYST
+        if (Handler is Controls.BarkoderViewHandler handler && handler.GetARDecodingTimeoutMs() is int value)
+            return value;
+#endif
+        return ARDecodingTimeoutMs;
+    }
+
+    public void SetARScanLayoutAutoAccept(bool arScanLayoutAutoAccept)
+    {
+        ARScanLayoutAutoAccept = arScanLayoutAutoAccept;
+    }
+
+    public void SetARScanLayoutTextInside(bool arScanLayoutTextInside)
+    {
+        ARScanLayoutTextInside = arScanLayoutTextInside;
+    }
+
+    public void SetROIExposureMetering(int roiExposureMetering)
+    {
+        ROIExposureMetering = roiExposureMetering;
+    }
+
+    public void SetResultConfirmationResetOnNewBarcodeMs(int resultConfirmationResetOnNewBarcodeMs)
+    {
+        ResultConfirmationResetOnNewBarcodeMs = resultConfirmationResetOnNewBarcodeMs;
+    }
+
+    /// <summary>
+    /// Starts the scan layout over: resets the layout's state on screen, and the decoder's on the next camera frame
+    /// (BarkoderView.resetScanLayout, which calls Barkoder.ResetScanLayout on the camera thread). Android, iOS and
+    /// Windows.
+    /// </summary>
+    public void ResetScanLayout()
+    {
+        Handler?.Invoke(nameof(BarkoderView.ResetScanLayoutRequested), null);
+    }
+
+    /// <summary>
+    /// Accepts the scan layout as it stands (what the Accept button does). Android, iOS and Windows.
+    /// </summary>
+    public void AcceptScanLayout()
+    {
+        Handler?.Invoke(nameof(BarkoderView.AcceptScanLayoutRequested), null);
+    }
+
+    /// <summary>
+    /// Shows or hides the scan layout's Reset and Accept buttons, and starts <see cref="ScanLayoutStateChanged"/>.
+    /// Every other argument left out keeps the SDK's look. Android, iOS and Windows (where the plugin draws the
+    /// buttons over the preview in the SDK's look).
+    /// </summary>
+    /// <param name="visible">Whether the buttons show.</param>
+    /// <param name="frame">Where the buttons go, as [x, y, width, height] in pixels (Windows: in the view's units);
+    /// null puts them at the bottom.</param>
+    /// <param name="titles">The titles, as [reset, accept]; null keeps "Reset" and "Accept".</param>
+    /// <param name="iconsBase64">The icons as base64 images, as [reset, accept]; null for none.</param>
+    /// <param name="textColor">Hex color of the titles and icons; null keeps white.</param>
+    /// <param name="backgroundColors">Hex background colors, as [reset, accept waiting, accept required,
+    /// accept complete]; a null or empty entry keeps the SDK's color.</param>
+    /// <param name="cornerRadius">Corner radius in pixels; negative keeps the SDK's (12dp).</param>
+    public void ConfigureScanLayoutButtons(
+        bool visible,
+        float[]? frame = null,
+        string[]? titles = null,
+        string[]? iconsBase64 = null,
+        string? textColor = null,
+        string[]? backgroundColors = null,
+        float cornerRadius = -1)
+    {
+        Handler?.Invoke(nameof(BarkoderView.ConfigureScanLayoutButtonsRequested),
+            new ScanLayoutButtonsEventArgs(visible, frame, titles, iconsBase64, textColor, backgroundColors, cornerRadius));
+    }
+
+    /// <summary>
+    /// Sets the camera's exposure compensation sequence (BarkoderView.setExposureCompensationSequence). Android,
+    /// iOS and Windows (Windows: cameras whose driver has exposure compensation).
+    /// </summary>
+    public void SetExposureCompensationSequence(float[] sequence)
+    {
+        Handler?.Invoke(nameof(BarkoderView.SetExposureCompensationSequenceRequested), sequence ?? Array.Empty<float>());
     }
 
     /// <summary>
@@ -2300,6 +3242,9 @@ public bool UpcEanDeblurEnabled
             case BarcodeType.Codabar:
             case BarcodeType.Code11:
             case BarcodeType.Msi:
+            // the number of bars (Android, iOS and Windows)
+            case BarcodeType.Pharmacode:
+            case BarcodeType.PharmacodeTwoTrack:
                 {
                     Handler?.Invoke(nameof(BarkoderView.SetBarcodeTypeLengthRangeRequested), new BarcodeRangeEventArg(barcodeType, min, max));
                     break;
@@ -2309,6 +3254,33 @@ public bool UpcEanDeblurEnabled
                     break;
                 }
         }
+    }
+
+    /// <summary>
+    /// Sets how the decoder of the specified barcode type reads it. Every barcode type has one except
+    /// <see cref="BarcodeType.Layout"/>. Android, iOS and Windows.
+    /// </summary>
+    /// <param name="barcodeType">The type of barcode.</param>
+    /// <param name="decodingMethod">The decoding method.</param>
+    public void SetBarcodeTypeDecodingMethod(BarcodeType barcodeType, DecodingMethod decodingMethod)
+    {
+        Handler?.Invoke(nameof(BarkoderView.SetBarcodeTypeDecodingMethodRequested), new BarcodeDecodingMethodEventArgs(barcodeType, decodingMethod));
+    }
+
+    /// <summary>
+    /// How the decoder of the specified barcode type reads it, read from the SDK (a JSON config or template may have
+    /// changed it). <see cref="DecodingMethod.Default"/> for <see cref="BarcodeType.Layout"/>, which has no decoder of
+    /// its own, and while the view has no handler. Android, iOS and Windows.
+    /// </summary>
+    /// <param name="barcodeType">The type of barcode.</param>
+    /// <returns>The decoding method.</returns>
+    public DecodingMethod GetBarcodeTypeDecodingMethod(BarcodeType barcodeType)
+    {
+#if ANDROID || WINDOWS || IOS || MACCATALYST
+        if (Handler is Controls.BarkoderViewHandler handler && handler.GetBarcodeTypeDecodingMethod(barcodeType) is DecodingMethod value)
+            return value;
+#endif
+        return DecodingMethod.Default;
     }
 
     /// <summary>
@@ -2349,5 +3321,40 @@ public class BarcodeRangeEventArg : EventArgs
         Max = max;
     }
 
+}
+
+public class BarcodeDecodingMethodEventArgs : EventArgs
+{
+    public BarcodeType BarcodeType { get; }
+    public DecodingMethod DecodingMethod { get; }
+
+    public BarcodeDecodingMethodEventArgs(BarcodeType barcodeType, DecodingMethod decodingMethod)
+    {
+        BarcodeType = barcodeType;
+        DecodingMethod = decodingMethod;
+    }
+}
+
+public class ScanLayoutButtonsEventArgs : EventArgs
+{
+    public bool Visible { get; }
+    public float[]? Frame { get; }
+    public string[]? Titles { get; }
+    public string[]? IconsBase64 { get; }
+    public string? TextColor { get; }
+    public string[]? BackgroundColors { get; }
+    public float CornerRadius { get; }
+
+    public ScanLayoutButtonsEventArgs(bool visible, float[]? frame, string[]? titles, string[]? iconsBase64,
+        string? textColor, string[]? backgroundColors, float cornerRadius)
+    {
+        Visible = visible;
+        Frame = frame;
+        Titles = titles;
+        IconsBase64 = iconsBase64;
+        TextColor = textColor;
+        BackgroundColors = backgroundColors;
+        CornerRadius = cornerRadius;
+    }
 }
 

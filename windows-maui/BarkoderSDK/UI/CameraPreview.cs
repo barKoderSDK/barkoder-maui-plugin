@@ -66,6 +66,18 @@ namespace Barkoder.Windows.UI
         /// <summary>Barcode locations from the latest decode results.</summary>
         public BarcodeLocation[]? Locations { get; set; }
 
+        /// <summary>Corner radius of the location outlines, in frame pixels (0: sharp).</summary>
+        public float LocationCornerRadius { get; set; }
+
+        /// <summary>
+        /// Gray boxes of the frame candidates (BarkoderConfig.FrameCandidatesEnabled): corners in frame pixels and
+        /// opacity. Drawn with the location's corner radius.
+        /// </summary>
+        public FrameCandidateOverlayBox[]? FrameCandidates { get; set; }
+
+        /// <summary>Line width of the frame candidates' boxes, in frame pixels (twice the default location line, as on Android).</summary>
+        public int FrameCandidateLineWidth { get; set; } = 8;
+
         // ---- AR Overlay ----
 
         /// <summary>Whether AR mode overlay is active.</summary>
@@ -79,6 +91,66 @@ namespace Barkoder.Windows.UI
 
         /// <summary>Whether the AR view is in frozen state (darkened overlay).</summary>
         public bool IsFrozen { get; set; }
+
+        /// <summary>The AR tracker's scene motion check (ARConfig.ShowSceneMotion); null when off.</summary>
+        public SceneMotionOverlay? SceneMotion { get; set; }
+
+        // ---- Scan layout (AR mode) ----
+
+        /// <summary>
+        /// The fields of the scan layout's label being collected (DecoderConfig.ScanLayout in AR mode), while it is in
+        /// view: read ones green, ones waiting for confirmation orange, missing ones red where the layout expects them.
+        /// </summary>
+        public ScanLayoutOverlayBox[]? ScanLayoutBoxes { get; set; }
+
+        /// <summary>Line width of the scan layout's boxes, in frame pixels.</summary>
+        public int ScanLayoutLineWidth { get; set; } = 4;
+
+        /// <summary>Corner radius of the scan layout's boxes, in frame pixels (0: sharp).</summary>
+        public float ScanLayoutCornerRadius { get; set; }
+    }
+
+    /// <summary>
+    /// A field of the scan layout's label for the renderer.
+    /// </summary>
+    public class ScanLayoutOverlayBox
+    {
+        /// <summary>Its four corners, in frame pixels.</summary>
+        public Models.PointF[] Points { get; set; } = Array.Empty<Models.PointF>();
+        /// <summary>Its color (BGRA).</summary>
+        public (byte B, byte G, byte R, byte A) Color { get; set; }
+    }
+
+    /// <summary>
+    /// The AR tracker's scene motion check (diagnostics, ARConfig.ShowSceneMotion), in frame pixels: an arrow per cell
+    /// of a 3 x 3 grid for the newest frame's image motion (six times as long), nine dots carried by the motion, and the
+    /// measured motion as text.
+    /// </summary>
+    public class SceneMotionOverlay
+    {
+        /// <summary>Nine arrows, x0 y0 x1 y1 each.</summary>
+        public float[] Arrows { get; } = new float[36];
+
+        /// <summary>Nine dots, x y each.</summary>
+        public float[] Dots { get; } = new float[18];
+
+        /// <summary>The motion measured, its sum, the state and the time per frame (lines).</summary>
+        public string Text { get; set; } = "";
+
+        /// <summary>Whether the newest frame's motion was measured from the image (else the boxes aren't trusted).</summary>
+        public bool Tracking { get; set; }
+    }
+
+    /// <summary>
+    /// A frame candidate's gray box for the renderer.
+    /// </summary>
+    public class FrameCandidateOverlayBox
+    {
+        /// <summary>Its four corners, in frame pixels.</summary>
+        public Models.PointF[] Points { get; set; } = Array.Empty<Models.PointF>();
+
+        /// <summary>Opacity, 0..1 (it fades out once no frame lists it).</summary>
+        public float Alpha { get; set; } = 1f;
     }
 
     /// <summary>
@@ -100,7 +172,19 @@ namespace Barkoder.Windows.UI
 
         public bool IsSelected { get; set; }
         public float Alpha { get; set; } = 1.0f;
+
+        /// <summary>Scale of the whole box about its centre while it appears (1: its size).</summary>
+        public float Zoom { get; set; } = 1.0f;
         public string HeaderText { get; set; } = "";
+
+        /// <summary>
+        /// Tight boxes with AR tracking: the edge the header sits on, from P(i) to P((i + 1) % 4), kept while the box
+        /// turns; -1: the top-most edge of this frame.
+        /// </summary>
+        public int HeaderEdge { get; set; } = -1;
+
+        /// <summary>The decoder skipped this box's code on its last frame (ARConfig.ShowSkippedShade): a shade darker.</summary>
+        public bool Skipped { get; set; }
     }
 
     /// <summary>
@@ -117,5 +201,8 @@ namespace Barkoder.Windows.UI
         public float HeaderHeight { get; set; } = 19f;
         public (byte B, byte G, byte R, byte A) HeaderTextColorSelected { get; set; }
         public (byte B, byte G, byte R, byte A) HeaderTextColorNonSelected { get; set; }
+
+        /// <summary>Corner radius of the boxes, in frame pixels (0: sharp).</summary>
+        public float CornerRadius { get; set; }
     }
 }

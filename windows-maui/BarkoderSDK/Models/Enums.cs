@@ -65,7 +65,80 @@ namespace Barkoder.Windows.Models
         KIX,
         JapanesePost,
         MaxiCode,
-        OCRText
+        OCRText,
+        // Native SDK 2.0.31 .. 2.0.35
+        RMQR,
+        Pharmacode,
+        PharmacodeTwoTrack,
+        UPU4State,
+        CanadaPost,
+        HanXin,
+        Mailmark,
+        CEPNet,
+        /// <summary>
+        /// The result of a scan layout (DecoderConfig.ScanLayout): a label read around its anchor barcode. Not a decoder
+        /// (BarkoderNET.DecoderType has none): setting a scan layout turns it on, enabling it does nothing.
+        /// </summary>
+        Layout
+    }
+
+    /// <summary>
+    /// Whether a scan layout's label can be accepted yet (ScanLayoutState.AcceptState), as Android's
+    /// ScanLayoutState.AcceptState.
+    /// </summary>
+    public enum ScanLayoutAcceptState
+    {
+        /// <summary>Not yet: fields are still being read (or the layout has an error).</summary>
+        Waiting,
+        /// <summary>The decoder calls the label complete, but not every field is read: accepting takes it as it is.</summary>
+        Required,
+        /// <summary>Every field is read.</summary>
+        Complete
+    }
+
+    /// <summary>
+    /// How a symbology's decoder reads a barcode. Maps 1:1 to BarkoderNET.DecodingMethod.
+    /// </summary>
+    public enum DecodingMethod
+    {
+        Default = 0,
+        Segmented = 1,
+        Line = 2,
+        LineAndSegmented = 3
+    }
+
+    /// <summary>
+    /// The kind of ML model the BarkoderGlobal ML model methods work on. Maps 1:1 to BarkoderNET.BKModelType.
+    /// </summary>
+    public enum MLModelType
+    {
+        Locator = 0,
+        MrzOcr = 1
+    }
+
+    /// <summary>
+    /// The native library's app-wide options (BarkoderGlobal.SetGlobalOption). The values are the native ones
+    /// (BarkoderNET.BKGlobalOption), the same on Android and iOS.
+    /// </summary>
+    public enum GlobalOption
+    {
+        SetMaximumThreads = 0,
+        UseGPU = 1,
+        MulticodeCachingEnabled = 2,
+        MulticodeCachingDuration = 3,
+        LazyInitEnable = 4,
+        ResultLocationPreview = 5,
+        DisableGPUCompletely = 6,
+        /// <summary>The ML locator's input size at DecodingSpeed.Fast: its long side in pixels, 0 for the built-in one. Set it before the scanner starts.</summary>
+        MLInputSizeFast = 7,
+        /// <summary>The ML locator's input size at DecodingSpeed.Normal (as <see cref="MLInputSizeFast"/>).</summary>
+        MLInputSizeNormal = 8,
+        /// <summary>The ML locator's input size at DecodingSpeed.Slow (as <see cref="MLInputSizeFast"/>).</summary>
+        MLInputSizeSlow = 9,
+        /// <summary>The ML locator's input size at DecodingSpeed.Rigorous (as <see cref="MLInputSizeFast"/>).</summary>
+        MLInputSizeRigorous = 10,
+        /// <summary>The CPU threads for decoding in all (default 4, at most the cores; 0 for no limit).</summary>
+        SetMaximumTotalThreads = 11
     }
 
     /// <summary>

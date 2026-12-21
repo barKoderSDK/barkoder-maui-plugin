@@ -8,9 +8,9 @@
 		<UseMaui>true</UseMaui>
 		<Authors>Barkoder</Authors>
 		<Description>The barKoder SDK Maui plugin grants an easy to use Maui solution with a great interface that can be integrated in both iOS and Android apps and Windows. Integrating the barKoder Barcode Scanner SDK into your Enterprise or Consumer-facing mobile apps will instantly transform your user's smartphones and tablets into rugged barcode scanning devices without the need to procure and maintain expensive and sluggish hardware devices that have a very short life span.</Description>
-		<Copyright>Copyright @2023 Barkoder</Copyright>
-		<PackageProjectUrl>https://barkoder.com</PackageProjectUrl>
-		<PackageTags>barkoder,bkd,maui,android,ios,windows,native,scanner,barcode</PackageTags>
+		<Copyright>Copyright © barKoder OOD</Copyright>
+		<PackageProjectUrl>https://barkoder.com/barcode-scanner-sdk/frameworks/maui</PackageProjectUrl>
+		<PackageTags>barkoder,maui,android,ios,windows,native,scanner,barcode</PackageTags>
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 
 <MauiImplicitPackageReferences>true</MauiImplicitPackageReferences>
@@ -24,7 +24,7 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
-		<Version>1.7.5</Version>
+		<Version>2.0.37-beta.165</Version>
 		<SkipValidateMauiImplicitPackageReferences>true</SkipValidateMauiImplicitPackageReferences>
 		<SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

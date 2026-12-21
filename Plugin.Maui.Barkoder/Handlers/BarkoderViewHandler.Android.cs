@@ -27,6 +27,9 @@ using AndroidBarkoderCameraPosition = Com.Barkoder.Enums.BarkoderCameraPosition;
 using CommonDecodingSpeed = Plugin.Maui.Barkoder.Enums.DecodingSpeed;
 using AndroidDecodingSpeed = Com.Barkoder.Barkoder.DecodingSpeed;
 
+using CommonDecodingMethod = Plugin.Maui.Barkoder.Enums.DecodingMethod;
+using AndroidDecodingMethod = Com.Barkoder.Barkoder.DecodingMethod;
+
 using CommonFormattingType = Plugin.Maui.Barkoder.Enums.FormattingType;
 using AndroidFormattingType = Com.Barkoder.Barkoder.FormattingType;
 
@@ -63,6 +66,9 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
 
    
     private Com.Barkoder.BarkoderView? BKDView;
+
+    // The result callback scanning was started with: scanning is started again with it to arm double tap to freeze
+    private Com.Barkoder.Interfaces.IBarkoderResultCallback? scanCallback;
 
     protected override Android.Views.View CreatePlatformView()
     {
@@ -235,9 +241,20 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
 
     private static void MapRoiOverlayBackgroundColorHex(BarkoderViewHandler handler, BarkoderView view)
     {
-        if (handler.BKDView != null && !string.IsNullOrEmpty(view.RoiOverlayBackgroundColorHex))
+        if (handler.BKDView?.Config == null)
+        {
+            return;
+        }
+
+        // A color the app gave goes to the SDK; otherwise the view takes the SDK's own, as on iOS
+        if (view.IsSet(BarkoderView.RoiOverlayBackgroundColorHexProperty) && !string.IsNullOrEmpty(view.RoiOverlayBackgroundColorHex))
         {
             handler.BKDView.Config.RoiOverlayBackgroundColor = Util.HexColorToIntColor(view.RoiOverlayBackgroundColorHex);
+        }
+        else
+        {
+            // With its alpha (IntColorToHexColor gives #RRGGBB): the view gives it back to the SDK, and the overlay is 40% black
+            view.RoiOverlayBackgroundColorHex = $"#{(uint)handler.BKDView.Config.RoiOverlayBackgroundColor:X8}";
         }
     }
 
@@ -262,6 +279,14 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
         if (handler.BKDView != null)
         {
             view.LocationLineWidth = handler.BKDView.Config.LocationLineWidth;
+        }
+    }
+
+    private static void MapRoiLineWidth(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config != null)
+        {
+            view.RoiLineWidth = handler.BKDView.Config.RoiLineWidth;
         }
     }
 
@@ -941,6 +966,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
         if ((arg3 is IBarkoderDelegate barkoderDelegate) && (handler.BKDView != null))
         {
             AndroidBarkoderView AndroidBarkoderView = new AndroidBarkoderView(barkoderDelegate, handler.BKDView);
+            handler.scanCallback = AndroidBarkoderView;
             AndroidBarkoderView.StartScanning();
         }
 
@@ -1372,7 +1398,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
 
     private static void MapSetRoiLineWidth(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {
-        if (arg3 is float width)
+        if (AsFloat(arg3) is float width)
         {
             if (handler.BKDView != null)
             {
@@ -1582,7 +1608,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
 
     private static void MapSetLocationLineWidth(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {
-        if ((arg3 is float width) && (handler.BKDView != null))
+        if ((AsFloat(arg3) is float width) && (handler.BKDView != null))
         {
             handler.BKDView.Config.LocationLineWidth = width;
         }
@@ -1627,7 +1653,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
                     }
                 case CommonBarkoderResolution.UHD:
                     {
-                        handler.BKDView.Config.BarkoderResolution = AndroidBarkoderResolution.Hd;
+                        handler.BKDView.Config.BarkoderResolution = AndroidBarkoderResolution.Uhd;
                         break;
                     }
             }
@@ -1638,6 +1664,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
     {
         if ((arg3 is CommonARMode barkoderArMode) && (handler.BKDView != null))
         {
+            bool wasInteractive = IsInteractiveARMode(handler.BKDView.Config.ArConfig.ArMode);
             switch (barkoderArMode)
             {
                 case CommonARMode.OFF:
@@ -1666,8 +1693,22 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
                         break;
                     }
             }
+
+            // The SDK makes its double-tap detector only in startScanning, when the AR mode is already interactive:
+            // switched to an interactive mode while scanning, double tap to freeze never works (iOS has no such limit).
+            // startScanning again makes it; while scanning, the SDK keeps the camera running and its result callback.
+            if (!wasInteractive && IsInteractiveARMode(handler.BKDView.Config.ArConfig.ArMode)
+                && handler.scanCallback != null
+                && Com.Barkoder.Enums.BarkoderState.DecodingActive.Equals(handler.BKDView.BarkoderState))
+            {
+                handler.BKDView.StartScanning(handler.scanCallback);
+            }
         }
     }
+
+    // The AR modes the SDK takes taps in
+    private static bool IsInteractiveARMode(AndroidARMode? mode) =>
+        AndroidARMode.InteractiveDisabled.Equals(mode) || AndroidARMode.InteractiveEnabled.Equals(mode);
 
     private static void MapSetBarkoderARHeaderShowMode(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {
@@ -2185,7 +2226,7 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
 
     private static void MapSetScanningIndicatorWidth(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {
-        if ((arg3 is float width) && (handler.BKDView != null))
+        if ((AsFloat(arg3) is float width) && (handler.BKDView != null))
         {
             handler.BKDView.Config.ScanningIndicatorWidth = width;
         }
@@ -2277,6 +2318,9 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
                 case Enums.BarcodeType.Itf14:
                     handler.BKDView.Config.DecoderConfig.Itf14.Enabled = barcodeTypeEventArgs.Enabled;
                     break;
+                case Enums.BarcodeType.Uata25:
+                    handler.BKDView.Config.DecoderConfig.Iata25.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
                 case Enums.BarcodeType.Matrix25:
                     handler.BKDView.Config.DecoderConfig.Matrix25.Enabled = barcodeTypeEventArgs.Enabled;
                     break;
@@ -2333,6 +2377,30 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
                     break;
                 case Enums.BarcodeType.OCRText:
                     handler.BKDView.Config.DecoderConfig.OCRText.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.RMQR:
+                    handler.BKDView.Config.DecoderConfig.Rmqr.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.Pharmacode:
+                    handler.BKDView.Config.DecoderConfig.Pharmacode.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.PharmacodeTwoTrack:
+                    handler.BKDView.Config.DecoderConfig.PharmacodeTwoTrack.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.UPU4State:
+                    handler.BKDView.Config.DecoderConfig.UPU4State.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.CanadaPost:
+                    handler.BKDView.Config.DecoderConfig.CanadaPost.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.HanXin:
+                    handler.BKDView.Config.DecoderConfig.HanXin.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.Mailmark:
+                    handler.BKDView.Config.DecoderConfig.Mailmark.Enabled = barcodeTypeEventArgs.Enabled;
+                    break;
+                case Enums.BarcodeType.CEPNet:
+                    handler.BKDView.Config.DecoderConfig.CEPNet.Enabled = barcodeTypeEventArgs.Enabled;
                     break;
             }
         }
@@ -2394,80 +2462,6 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
         }
     }
 
-    // Result confirmation (SDK 1.7.5). The property mappers run when the handler connects: a value the app set before
-    // that (XAML, constructor) goes to the SDK, otherwise the view takes the SDK's value.
-
-    private static void MapResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view)
-    {
-        if (handler.BKDView?.Config is not { } config)
-            return;
-        if (view.IsSet(BarkoderView.ResultConfirmationCountProperty))
-            config.ResultConfirmationCount = view.ResultConfirmationCount;
-        else
-            view.ResultConfirmationCount = config.ResultConfirmationCount;
-    }
-
-    private static void MapResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view)
-    {
-        if (handler.BKDView?.Config is not { } config)
-            return;
-        if (view.IsSet(BarkoderView.ResultConfirmationMinDurationMsProperty))
-            config.ResultConfirmationMinDurationMs = view.ResultConfirmationMinDurationMs;
-        else
-            view.ResultConfirmationMinDurationMs = config.ResultConfirmationMinDurationMs;
-    }
-
-    private static void MapResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view)
-    {
-        if (handler.BKDView?.Config is not { } config)
-            return;
-        if (view.IsSet(BarkoderView.ResultConfirmationTimeoutMsProperty))
-            config.ResultConfirmationTimeoutMs = view.ResultConfirmationTimeoutMs;
-        else
-            view.ResultConfirmationTimeoutMs = config.ResultConfirmationTimeoutMs;
-    }
-
-    private static void MapResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view)
-    {
-        if (handler.BKDView?.Config is not { } config)
-            return;
-        if (view.IsSet(BarkoderView.ResultConfirmationResetOnNewBarcodeMsProperty))
-            config.ResultConfirmationResetOnNewBarcodeMs = view.ResultConfirmationResetOnNewBarcodeMs;
-        else
-            view.ResultConfirmationResetOnNewBarcodeMs = config.ResultConfirmationResetOnNewBarcodeMs;
-    }
-
-    private static void MapSetResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view, object? arg3)
-    {
-        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
-            config.ResultConfirmationCount = value;
-    }
-
-    private static void MapSetResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
-    {
-        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
-            config.ResultConfirmationMinDurationMs = value;
-    }
-
-    private static void MapSetResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
-    {
-        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
-            config.ResultConfirmationTimeoutMs = value;
-    }
-
-    private static void MapSetResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
-    {
-        if ((arg3 is int value) && (handler.BKDView?.Config is { } config))
-            config.ResultConfirmationResetOnNewBarcodeMs = value;
-    }
-
-    private static void MapSetExposureCompensationSequence(BarkoderViewHandler handler, BarkoderView view, object? arg3)
-    {
-        // The SDK keeps the sequence and applies it when the camera session starts; an empty one turns it off.
-        if ((arg3 is float[] sequence) && (handler.BKDView != null))
-            handler.BKDView.SetExposureCompensationSequence(sequence);
-    }
-
     private static void MapSetPowerSavingMode(BarkoderViewHandler handler, BarkoderView view, object? arg3)
     {
         if ((arg3 is int powerSavingMode) && (handler.BKDView != null))
@@ -2512,6 +2506,17 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
                         handler.BKDView.Config.DecoderConfig.Msi.SetLengthRange(barcodeRangeEventArg.Min, barcodeRangeEventArg.Max);
                         break;
                     }
+                // the number of bars
+                case Enums.BarcodeType.Pharmacode:
+                    {
+                        handler.BKDView.Config.DecoderConfig.Pharmacode.SetLengthRange(barcodeRangeEventArg.Min, barcodeRangeEventArg.Max);
+                        break;
+                    }
+                case Enums.BarcodeType.PharmacodeTwoTrack:
+                    {
+                        handler.BKDView.Config.DecoderConfig.PharmacodeTwoTrack.SetLengthRange(barcodeRangeEventArg.Min, barcodeRangeEventArg.Max);
+                        break;
+                    }
                 default:
                     break;
 
@@ -2539,6 +2544,743 @@ public partial class BarkoderViewHandler : ViewHandler<BarkoderView, Android.Vie
     {
         // Not supported on Android - use SetCamera(front/back) instead
     }
+
+    // SDK 1.7.3 decoder settings. The Map* methods read the SDK's value into the view when the handler connects,
+    // the MapSet* methods write the view's value to the SDK.
+
+    private Com.Barkoder.Barkoder.Config? DecoderConfig => BKDView?.Config?.DecoderConfig;
+
+    private static void MapScanLayout(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig is { } decoderConfig)
+            view.ScanLayout = decoderConfig.ScanLayout ?? string.Empty;
+    }
+
+    private static void MapSetScanLayout(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is string scanLayout) && (handler.DecoderConfig is { } decoderConfig))
+            decoderConfig.ScanLayout = scanLayout;
+    }
+
+    private static void MapCode128Deblur(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig is { } decoderConfig)
+            view.Code128Deblur = decoderConfig.Code128Deblur;
+    }
+
+    private static void MapSetCode128Deblur(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int deblur) && (handler.DecoderConfig is { } decoderConfig))
+            decoderConfig.Code128Deblur = deblur;
+    }
+
+    private static void MapQRDeblur(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Qr is { } qr)
+            view.QRDeblur = qr.Deblur;
+    }
+
+    private static void MapSetQRDeblur(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int deblur) && (handler.DecoderConfig?.Qr is { } qr))
+            qr.Deblur = deblur;
+    }
+
+    private static void MapQREffort(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Qr is { } qr)
+            view.QREffort = qr.Effort;
+    }
+
+    private static void MapSetQREffort(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int effort) && (handler.DecoderConfig?.Qr is { } qr))
+            qr.Effort = effort;
+    }
+
+    private static void MapQRSmartGrid(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Qr is { } qr)
+            view.QRSmartGrid = qr.SmartGrid;
+    }
+
+    private static void MapSetQRSmartGrid(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int smartGrid) && (handler.DecoderConfig?.Qr is { } qr))
+            qr.SmartGrid = smartGrid;
+    }
+
+    private static void MapDatamatrixDeblur(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Datamatrix is { } datamatrix)
+            view.DatamatrixDeblur = datamatrix.Deblur;
+    }
+
+    private static void MapSetDatamatrixDeblur(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int deblur) && (handler.DecoderConfig?.Datamatrix is { } datamatrix))
+            datamatrix.Deblur = deblur;
+    }
+
+    private static void MapDatamatrixEffort(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Datamatrix is { } datamatrix)
+            view.DatamatrixEffort = datamatrix.Effort;
+    }
+
+    private static void MapSetDatamatrixEffort(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int effort) && (handler.DecoderConfig?.Datamatrix is { } datamatrix))
+            datamatrix.Effort = effort;
+    }
+
+    private static void MapDatamatrixSmartGrid(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Datamatrix is { } datamatrix)
+            view.DatamatrixSmartGrid = datamatrix.SmartGrid;
+    }
+
+    private static void MapSetDatamatrixSmartGrid(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int smartGrid) && (handler.DecoderConfig?.Datamatrix is { } datamatrix))
+            datamatrix.SmartGrid = smartGrid;
+    }
+
+    private static void MapAztecDeblur(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Aztec is { } aztec)
+            view.AztecDeblur = aztec.Deblur;
+    }
+
+    private static void MapSetAztecDeblur(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int deblur) && (handler.DecoderConfig?.Aztec is { } aztec))
+            aztec.Deblur = deblur;
+    }
+
+    private static void MapAztecSmartGrid(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Aztec is { } aztec)
+            view.AztecSmartGrid = aztec.SmartGrid;
+    }
+
+    private static void MapSetAztecSmartGrid(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int smartGrid) && (handler.DecoderConfig?.Aztec is { } aztec))
+            aztec.SmartGrid = smartGrid;
+    }
+
+    private static void MapPDF417Deblur(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Pdf417 is { } pdf417)
+            view.PDF417Deblur = pdf417.Deblur;
+    }
+
+    private static void MapSetPDF417Deblur(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int deblur) && (handler.DecoderConfig?.Pdf417 is { } pdf417))
+            pdf417.Deblur = deblur;
+    }
+
+    private static void MapPDF417Effort(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.Pdf417 is { } pdf417)
+            view.PDF417Effort = pdf417.Effort;
+    }
+
+    private static void MapSetPDF417Effort(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int effort) && (handler.DecoderConfig?.Pdf417 is { } pdf417))
+            pdf417.Effort = effort;
+    }
+
+    private static void MapOCRTextLanguages(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig?.OCRText is { } ocrText)
+            view.OCRTextLanguages = ocrText.Languages?.ToArray() ?? Array.Empty<string>();
+    }
+
+    private static void MapSetOCRTextLanguages(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is string[] languages) && (handler.DecoderConfig?.OCRText is { } ocrText))
+            ocrText.Languages = languages;
+    }
+
+    private static void MapDecodingTimeoutMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.DecoderConfig is { } decoderConfig)
+            view.DecodingTimeoutMs = decoderConfig.DecodingTimeoutMs;
+    }
+
+    private static void MapSetDecodingTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.DecoderConfig is { } decoderConfig))
+            decoderConfig.DecodingTimeoutMs = value;
+    }
+
+    // The SDK's value now (the decoder Config.decodingTimeoutMs); null before the SDK has its config
+    public int? GetDecodingTimeoutMs() => DecoderConfig?.DecodingTimeoutMs;
+
+    public bool IsShowFrameCandidatesEnabled() => BKDView?.Config?.IsShowFrameCandidatesEnabled ?? false;
+
+    private static void MapSetShowFrameCandidates(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool enabled) && (handler.BKDView?.Config is { } config))
+            config.ShowFrameCandidates(enabled);
+    }
+
+    private static void MapLocationCornerRadius(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is { } target)
+            view.LocationCornerRadius = (double)target.LocationCornerRadius;
+    }
+
+    private static void MapSetLocationCornerRadius(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config is { } target))
+            target.LocationCornerRadius = (float)value;
+    }
+
+    private static void MapResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is { } target)
+            view.ResultConfirmationCount = target.ResultConfirmationCount;
+    }
+
+    private static void MapSetResultConfirmationCount(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } target))
+            target.ResultConfirmationCount = value;
+    }
+
+    private static void MapResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is { } target)
+            view.ResultConfirmationMinDurationMs = target.ResultConfirmationMinDurationMs;
+    }
+
+    private static void MapSetResultConfirmationMinDurationMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } target))
+            target.ResultConfirmationMinDurationMs = value;
+    }
+
+    private static void MapResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is { } target)
+            view.ResultConfirmationTimeoutMs = target.ResultConfirmationTimeoutMs;
+    }
+
+    private static void MapSetResultConfirmationTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } target))
+            target.ResultConfirmationTimeoutMs = value;
+    }
+
+    private static void MapARLocationTransitionAcceleration(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARLocationTransitionAcceleration = (double)target.LocationTransitionAcceleration;
+    }
+
+    private static void MapSetARLocationTransitionAcceleration(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.LocationTransitionAcceleration = (float)value;
+    }
+
+    private static void MapARLocationTransitionDeceleration(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARLocationTransitionDeceleration = (double)target.LocationTransitionDeceleration;
+    }
+
+    private static void MapSetARLocationTransitionDeceleration(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.LocationTransitionDeceleration = (float)value;
+    }
+
+    private static void MapARUseGyroscope(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARUseGyroscope = target.UseGyroscope;
+    }
+
+    private static void MapSetARUseGyroscope(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.UseGyroscope = value;
+    }
+
+    private static void MapARHideOutsideScanArea(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARHideOutsideScanArea = target.HideOutsideScanArea;
+    }
+
+    private static void MapSetARHideOutsideScanArea(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.HideOutsideScanArea = value;
+    }
+
+    private static void MapARSkipTrackedRegions(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARSkipTrackedRegions = target.SkipTrackedRegions;
+    }
+
+    private static void MapSetARSkipTrackedRegions(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.SkipTrackedRegions = value;
+    }
+
+    private static void MapARSkipRefreshMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARSkipRefreshMs = target.SkipRefreshMs;
+    }
+
+    private static void MapSetARSkipRefreshMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.SkipRefreshMs = value;
+    }
+
+    private static void MapARSkipMaxResults(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARSkipMaxResults = target.SkipMaxResults;
+    }
+
+    private static void MapSetARSkipMaxResults(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.SkipMaxResults = value;
+    }
+
+    private static void MapARSkipMaxSpeedPercent(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARSkipMaxSpeedPercent = (double)target.SkipMaxSpeedPercent;
+    }
+
+    private static void MapSetARSkipMaxSpeedPercent(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.SkipMaxSpeedPercent = (float)value;
+    }
+
+    private static void MapARSkipLookWhileMoving(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARSkipLookWhileMoving = target.SkipLookWhileMoving;
+    }
+
+    private static void MapSetARSkipLookWhileMoving(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.SkipLookWhileMoving = value;
+    }
+
+    private static void MapARShowSkippedShade(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARShowSkippedShade = target.ShowSkippedShade;
+    }
+
+    private static void MapSetARShowSkippedShade(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.ShowSkippedShade = value;
+    }
+
+    private static void MapARAppearDurationMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARAppearDurationMs = target.AppearDurationMs;
+    }
+
+    private static void MapSetARAppearDurationMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.AppearDurationMs = value;
+    }
+
+    private static void MapARAppearStartPercent(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARAppearStartPercent = target.AppearStartPercent;
+    }
+
+    private static void MapSetARAppearStartPercent(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.AppearStartPercent = value;
+    }
+
+    private static void MapARAppearCurve(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARAppearCurve = target.AppearCurve;
+    }
+
+    private static void MapSetARAppearCurve(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.AppearCurve = value;
+    }
+
+    private static void MapARCornerRadius(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARCornerRadius = (double)target.CornerRadius;
+    }
+
+    private static void MapSetARCornerRadius(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.CornerRadius = (float)value;
+    }
+
+    private static void MapARRevealMaxSpeedPercent(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARRevealMaxSpeedPercent = (double)target.RevealMaxSpeedPercent;
+    }
+
+    private static void MapSetARRevealMaxSpeedPercent(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.RevealMaxSpeedPercent = (float)value;
+    }
+
+    private static void MapARGlideMaxJump(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARGlideMaxJump = (double)target.GlideMaxJump;
+    }
+
+    private static void MapSetARGlideMaxJump(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is double value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.GlideMaxJump = (float)value;
+    }
+
+    private static void MapARPredictionMaxMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARPredictionMaxMs = target.PredictionMaxMs;
+    }
+
+    private static void MapSetARPredictionMaxMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.PredictionMaxMs = value;
+    }
+
+    private static void MapARDecodingTimeoutMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARDecodingTimeoutMs = target.DecodingTimeoutMs;
+    }
+
+    private static void MapSetARDecodingTimeoutMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.DecodingTimeoutMs = value;
+    }
+
+    // The SDK's value now (BarkoderArConfig.getDecodingTimeoutMs); null before the SDK has its config
+    public int? GetARDecodingTimeoutMs() => BKDView?.Config?.ArConfig?.DecodingTimeoutMs;
+
+    private static void MapARScanLayoutAutoAccept(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARScanLayoutAutoAccept = target.ScanLayoutAutoAccept;
+    }
+
+    private static void MapSetARScanLayoutAutoAccept(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.ScanLayoutAutoAccept = value;
+    }
+
+    private static void MapARScanLayoutTextInside(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config?.ArConfig is { } target)
+            view.ARScanLayoutTextInside = target.ScanLayoutTextInside;
+    }
+
+    private static void MapSetARScanLayoutTextInside(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is bool value) && (handler.BKDView?.Config?.ArConfig is { } target))
+            target.ScanLayoutTextInside = value;
+    }
+
+    private static void MapROIExposureMetering(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView is { } target)
+            view.ROIExposureMetering = target.ROIExposureMetering;
+    }
+
+    private static void MapSetROIExposureMetering(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView is { } target))
+            target.ROIExposureMetering = value;
+    }
+
+    private static void MapSetBarcodeTypeDecodingMethod(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is BarcodeDecodingMethodEventArgs args) && (handler.DecoderConfig is { } decoderConfig)
+            && (GetSpecificConfig(decoderConfig, args.BarcodeType) is { } specificConfig))
+        {
+            specificConfig.DecodingMethod = ToAndroidDecodingMethod(args.DecodingMethod);
+        }
+    }
+
+    // The SDK's value now (SpecificConfig.decodingMethod); null before the SDK has its config or for Layout
+    public CommonDecodingMethod? GetBarcodeTypeDecodingMethod(Enums.BarcodeType barcodeType) =>
+        (DecoderConfig is { } decoderConfig) && (GetSpecificConfig(decoderConfig, barcodeType) is { } specificConfig)
+            ? FromAndroidDecodingMethod(specificConfig.DecodingMethod)
+            : null;
+
+    // The view's reset, not Barkoder.ResetScanLayout(config) straight from here: the view resets its own scan layout
+    // state and has the camera thread call Barkoder.ResetScanLayout on the next frame, so the decoder is not reset
+    // in the middle of reading a frame.
+    private static void MapResetScanLayout(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        handler.BKDView?.ResetScanLayout();
+    }
+
+    private static void MapAcceptScanLayout(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        handler.BKDView?.AcceptScanLayout();
+    }
+
+    private static void MapSetExposureCompensationSequence(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is float[] sequence) && (handler.BKDView is { } bkdView))
+            bkdView.SetExposureCompensationSequence(sequence);
+    }
+
+    private static void MapSetCustomOptionString(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is ValueTuple<string, string> option) && (handler.DecoderConfig is { } decoderConfig))
+            Com.Barkoder.Barkoder.SetCustomOptionString(decoderConfig, option.Item1, option.Item2);
+    }
+
+    public string GetCustomOptionString(string optionName)
+    {
+        if (DecoderConfig is { } decoderConfig)
+            return Com.Barkoder.Barkoder.GetCustomOptionString(decoderConfig, optionName) ?? string.Empty;
+        return string.Empty;
+    }
+
+    // Kept so the callback the SDK holds stays tied to this handler's view.
+    private ScanLayoutStateListener? _scanLayoutStateListener;
+
+    private static void MapConfigureScanLayoutButtons(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is not ScanLayoutButtonsEventArgs args) || (handler.BKDView is not { } bkdView))
+            return;
+
+        // [x, y, width, height] in pixels; anything else keeps the SDK's place for the buttons.
+        Android.Graphics.RectF? frame = args.Frame is { Length: 4 } f
+            ? new Android.Graphics.RectF(f[0], f[1], f[0] + f[2], f[1] + f[3])
+            : null;
+
+        Android.Graphics.Drawables.Drawable[]? icons = args.IconsBase64?
+            .Select(iconBase64 => DecodeBase64ToBitmap(iconBase64 ?? string.Empty) is { } bitmap
+                ? new Android.Graphics.Drawables.BitmapDrawable(bkdView.Resources, bitmap)
+                : null)
+            .ToArray()!;
+
+        // 0 is the SDK's "keep the default" for each color.
+        int textColor = ToColorOrDefault(args.TextColor);
+        int[]? backgroundColors = args.BackgroundColors?.Select(ToColorOrDefault).ToArray();
+
+        handler._scanLayoutStateListener ??= new ScanLayoutStateListener(view);
+        bkdView.ConfigureScanLayoutButtons(args.Visible, frame, args.Titles, icons, textColor, backgroundColors,
+            args.CornerRadius, handler._scanLayoutStateListener);
+    }
+
+    private static int ToColorOrDefault(string? hexColor)
+    {
+        if (string.IsNullOrWhiteSpace(hexColor))
+            return 0;
+        try
+        {
+            return Util.HexColorToIntColor(hexColor);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private sealed class ScanLayoutStateListener : Java.Lang.Object, Com.Barkoder.Interfaces.IScanLayoutStateCallback
+    {
+        private readonly WeakReference<BarkoderView> _view;
+
+        public ScanLayoutStateListener(BarkoderView view)
+        {
+            _view = new WeakReference<BarkoderView>(view);
+        }
+
+        public void OnScanLayoutStateChanged(Com.Barkoder.ScanLayoutState p0)
+        {
+            if (p0 == null || !_view.TryGetTarget(out var view))
+                return;
+
+            // Read the Java object here, on the SDK's thread; raise the event on the main thread.
+            var state = ToScanLayoutState(p0);
+            if (Microsoft.Maui.ApplicationModel.MainThread.IsMainThread)
+                view.RaiseScanLayoutStateChanged(state);
+            else
+                Microsoft.Maui.ApplicationModel.MainThread.BeginInvokeOnMainThread(() => view.RaiseScanLayoutStateChanged(state));
+        }
+    }
+
+    private static Plugin.Maui.Barkoder.Handlers.ScanLayoutState ToScanLayoutState(Com.Barkoder.ScanLayoutState nativeState)
+    {
+        var acceptState = nativeState.GetAcceptState()?.Name() switch
+        {
+            "COMPLETE" => Enums.ScanLayoutAcceptState.Complete,
+            "REQUIRED" => Enums.ScanLayoutAcceptState.Required,
+            _ => Enums.ScanLayoutAcceptState.Waiting,
+        };
+
+        return new Plugin.Maui.Barkoder.Handlers.ScanLayoutState
+        {
+            AcceptState = acceptState,
+            CanReset = nativeState.CanReset(),
+            FieldsRead = nativeState.FieldsRead,
+            FieldCount = nativeState.FieldCount,
+            Missing = nativeState.Missing?.ToList() ?? new List<string>(),
+            Label = nativeState.Label is { } label ? ToBarcodeResult(label) : null,
+        };
+    }
+
+    // The text, type, extras and location of a result (no images): what a scan layout's label carries.
+    private static BarcodeResult ToBarcodeResult(Com.Barkoder.Barkoder.Result result)
+    {
+        var extra = new Dictionary<string, object>();
+        if (result.Extra is { } extras)
+        {
+            foreach (var keyValue in extras)
+            {
+                if (keyValue != null && !string.IsNullOrEmpty(keyValue.Key))
+                    extra[keyValue.Key] = keyValue.Value ?? string.Empty;
+            }
+        }
+
+        var location = new BarcodeLocation { LocationName = string.Empty };
+        if (result.Location is { } nativeLocation)
+        {
+            location.LocationName = nativeLocation.LocationName ?? string.Empty;
+            if (nativeLocation.Points is { } points)
+            {
+                foreach (var point in points)
+                {
+                    if (point != null)
+                        location.Points.Add(new BarcodePoint(point.X, point.Y));
+                }
+            }
+        }
+
+        return new BarcodeResult(result.TextualData ?? string.Empty, result.BarcodeTypeName ?? string.Empty, extra,
+            string.Empty, new List<ImageData>(), location, string.Empty, string.Empty, result.IsMatched);
+    }
+
+    // SDK 1.7.3 settings, Android only for now
+
+    private static void MapResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view)
+    {
+        if (handler.BKDView?.Config is { } target)
+            view.ResultConfirmationResetOnNewBarcodeMs = target.ResultConfirmationResetOnNewBarcodeMs;
+    }
+
+    private static void MapSetResultConfirmationResetOnNewBarcodeMs(BarkoderViewHandler handler, BarkoderView view, object? arg3)
+    {
+        if ((arg3 is int value) && (handler.BKDView?.Config is { } target))
+            target.ResultConfirmationResetOnNewBarcodeMs = value;
+    }
+
+    private static AndroidDecodingMethod ToAndroidDecodingMethod(CommonDecodingMethod decodingMethod) => decodingMethod switch
+    {
+        CommonDecodingMethod.Segmented => AndroidDecodingMethod.Segmented,
+        CommonDecodingMethod.Line => AndroidDecodingMethod.Line,
+        CommonDecodingMethod.LineAndSegmented => AndroidDecodingMethod.LineAndSegmented,
+        _ => AndroidDecodingMethod.Default,
+    };
+
+    // A Java enum in the binding (a class, not a C# enum): compared with Equals; null (not set) is the SDK's Default.
+    private static CommonDecodingMethod FromAndroidDecodingMethod(AndroidDecodingMethod? decodingMethod)
+    {
+        if (decodingMethod == null) return CommonDecodingMethod.Default;
+        if (decodingMethod.Equals(AndroidDecodingMethod.Segmented)) return CommonDecodingMethod.Segmented;
+        if (decodingMethod.Equals(AndroidDecodingMethod.Line)) return CommonDecodingMethod.Line;
+        if (decodingMethod.Equals(AndroidDecodingMethod.LineAndSegmented)) return CommonDecodingMethod.LineAndSegmented;
+        return CommonDecodingMethod.Default;
+    }
+
+    // The decoder's own config of a barcode type; null for Layout, which has none.
+    private static Com.Barkoder.Barkoder.SpecificConfig? GetSpecificConfig(Com.Barkoder.Barkoder.Config decoderConfig, Enums.BarcodeType barcodeType) => barcodeType switch
+    {
+        Enums.BarcodeType.Aztec => decoderConfig.Aztec,
+        Enums.BarcodeType.AztecCompact => decoderConfig.AztecCompact,
+        Enums.BarcodeType.QR => decoderConfig.Qr,
+        Enums.BarcodeType.QRMicro => decoderConfig.QRMicro,
+        Enums.BarcodeType.Code128 => decoderConfig.Code128,
+        Enums.BarcodeType.Code93 => decoderConfig.Code93,
+        Enums.BarcodeType.Code39 => decoderConfig.Code39,
+        Enums.BarcodeType.Codabar => decoderConfig.Codabar,
+        Enums.BarcodeType.Code11 => decoderConfig.Code11,
+        Enums.BarcodeType.Msi => decoderConfig.Msi,
+        Enums.BarcodeType.UpcA => decoderConfig.UpcA,
+        Enums.BarcodeType.UpcE => decoderConfig.UpcE,
+        Enums.BarcodeType.UpcE1 => decoderConfig.UpcE1,
+        Enums.BarcodeType.Ean13 => decoderConfig.Ean13,
+        Enums.BarcodeType.Ean8 => decoderConfig.Ean8,
+        Enums.BarcodeType.PDF417 => decoderConfig.Pdf417,
+        Enums.BarcodeType.PDF417Micro => decoderConfig.PDF417Micro,
+        Enums.BarcodeType.Datamatrix => decoderConfig.Datamatrix,
+        Enums.BarcodeType.Code25 => decoderConfig.Code25,
+        Enums.BarcodeType.Interleaved25 => decoderConfig.Interleaved25,
+        Enums.BarcodeType.Itf14 => decoderConfig.Itf14,
+        Enums.BarcodeType.Uata25 => decoderConfig.Iata25,
+        Enums.BarcodeType.Matrix25 => decoderConfig.Matrix25,
+        Enums.BarcodeType.Datalogic25 => decoderConfig.Datalogic25,
+        Enums.BarcodeType.Coop25 => decoderConfig.Coop25,
+        Enums.BarcodeType.Code32 => decoderConfig.Code32,
+        Enums.BarcodeType.Telepen => decoderConfig.Telepen,
+        Enums.BarcodeType.Dotcode => decoderConfig.Dotcode,
+        Enums.BarcodeType.IDDocument => decoderConfig.IDDocument,
+        Enums.BarcodeType.Databar14 => decoderConfig.Databar14,
+        Enums.BarcodeType.DatabarLimited => decoderConfig.DatabarLimited,
+        Enums.BarcodeType.DatabarExpanded => decoderConfig.DatabarExpanded,
+        Enums.BarcodeType.PostalIMB => decoderConfig.PostalIMB,
+        Enums.BarcodeType.Postnet => decoderConfig.Postnet,
+        Enums.BarcodeType.Planet => decoderConfig.Planet,
+        Enums.BarcodeType.AustralianPost => decoderConfig.AustralianPost,
+        Enums.BarcodeType.RoyalMail => decoderConfig.RoyalMail,
+        Enums.BarcodeType.KIX => decoderConfig.Kix,
+        Enums.BarcodeType.JapanesePost => decoderConfig.JapanesePost,
+        Enums.BarcodeType.Maxicode => decoderConfig.MaxiCode,
+        Enums.BarcodeType.OCRText => decoderConfig.OCRText,
+        Enums.BarcodeType.RMQR => decoderConfig.Rmqr,
+        Enums.BarcodeType.Pharmacode => decoderConfig.Pharmacode,
+        Enums.BarcodeType.PharmacodeTwoTrack => decoderConfig.PharmacodeTwoTrack,
+        Enums.BarcodeType.UPU4State => decoderConfig.UPU4State,
+        Enums.BarcodeType.CanadaPost => decoderConfig.CanadaPost,
+        Enums.BarcodeType.HanXin => decoderConfig.HanXin,
+        Enums.BarcodeType.Mailmark => decoderConfig.Mailmark,
+        Enums.BarcodeType.CEPNet => decoderConfig.CEPNet,
+        _ => null,
+    };
 
 }
 

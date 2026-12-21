@@ -58,6 +58,11 @@ namespace Barkoder.Windows.Camera
         float GetMaxZoomFactor();
 
         /// <summary>
+        /// Get the current zoom factor (1 for a camera that does not zoom).
+        /// </summary>
+        float GetZoomFactor() => 1.0f;
+
+        /// <summary>
         /// Check if flash/torch is available.
         /// </summary>
         bool IsFlashAvailable();

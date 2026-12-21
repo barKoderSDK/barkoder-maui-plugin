@@ -43,33 +43,44 @@ namespace Barkoder.Windows.Camera
         public async Task InitializeAsync(BarkoderConfig config)
         {
             EnsureProvider();
+#if WINDOWS
+            // The camera on the configured side of the device (CameraPosition)
+            if (_provider is MediaCaptureCameraProvider mediaCapture)
+                mediaCapture.Position = config.CameraPosition;
+#endif
             await _provider!.InitializeAsync(config.BarkoderResolution);
         }
 
         /// <summary>
-        /// Start reading frames from the camera.
-        /// The callback receives BGRA8 pixel data, width, and height.
+        /// Starts delivering frames: each frame gets a timestamp (ns, monotonic, at its arrival), goes to everyFrame on
+        /// the camera thread first (the AR tracker takes it there, before it is drawn), then to the preview callback,
+        /// and is decoded on a pool thread (frameCallback; a frame the busy decoder can't take is skipped there).
         /// </summary>
-        public async Task StartFrameReaderAsync(Action<byte[], int, int> frameCallback)
+        public async Task StartFrameReaderAsync(Action<byte[], int, int, long> frameCallback,
+            Action<byte[], int, int, long>? everyFrame = null)
         {
             EnsureProvider();
 
-            // Wrap to deliver preview frames immediately and decode on background thread.
-            // Decoding is synchronous and can take ~200ms; running it inline would block
-            // the MediaFrameReader callback and limit both FPS and DPS to ~5.
-            // BarcodeDecoder._isDecoding safely skips frames if already busy.
+            // Decoding is synchronous and can take ~200ms; running it inline would block the MediaFrameReader callback
+            // and limit both FPS and DPS to ~5. BarcodeDecoder._isDecoding safely skips frames if already busy.
             Action<byte[], int, int> wrappedCallback = (data, w, h) =>
             {
+                long timestampNs = Tracking.BarkoderARTracker.NowNs();
+                try
+                {
+                    everyFrame?.Invoke(data, w, h, timestampNs);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Barkoder] frame hook failed: {ex.Message}");
+                }
                 _previewFramesCallback?.Invoke(data, w, h);
-                ThreadPool.QueueUserWorkItem(_ => frameCallback(data, w, h));
+                ThreadPool.QueueUserWorkItem(_ => frameCallback(data, w, h, timestampNs));
             };
 
             await _provider!.StartFrameDeliveryAsync(wrappedCallback);
         }
 
-        /// <summary>
-        /// Stop reading frames.
-        /// </summary>
         public async Task StopFrameReaderAsync()
         {
             if (_provider != null)
@@ -99,6 +110,8 @@ namespace Barkoder.Windows.Camera
         }
 
         public float GetMaxZoomFactor() => _provider?.GetMaxZoomFactor() ?? 1.0f;
+
+        public float GetZoomFactor() => _provider?.GetZoomFactor() ?? 1.0f;
 
         public bool IsFlashAvailable() => _provider?.IsFlashAvailable() ?? false;
 

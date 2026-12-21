@@ -13,15 +13,31 @@
     <AssemblyName>BarkoderSDK</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Barkoder Barcode Scanner SDK for Windows</Description>
+    <!-- Tracking\BkTrackNative.cs: the AR tracker's C structs (fixed buffers, pointers) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BarkoderNET.OCR" Version="1.7.4" />
+    <PackageReference Include="BarkoderNET.OCR" Version="2.0.37.165" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="8.0.100" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\beep.wav" />
+    <EmbeddedResource Include="Resources\templates.json" />
+  </ItemGroup>
+
+  <!-- The AR tracker (bktrack.dll, built by windows-maui\bktrack-windows\build-bktrack.ps1 into the plugin's native
+       runtimes): next to the app as the decoder's DLLs (runtimes\win-*\native), for the SDK's own builds and tests.
+       The plugin package lists it in Plugin.Maui.Barkoder.nuspec. -->
+  <PropertyGroup>
+    <BkTrackRuntimes>$(MSBuildThisFileDirectory)..\..\Plugin.Maui.Barkoder\lib\ocr\runtimes</BkTrackRuntimes>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(BkTrackRuntimes)\win-x64\native\bktrack.dll" Condition="Exists('$(BkTrackRuntimes)\win-x64\native\bktrack.dll')"
+          Link="runtimes\win-x64\native\bktrack.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(BkTrackRuntimes)\win-arm64\native\bktrack.dll" Condition="Exists('$(BkTrackRuntimes)\win-arm64\native\bktrack.dll')"
+          Link="runtimes\win-arm64\native\bktrack.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>

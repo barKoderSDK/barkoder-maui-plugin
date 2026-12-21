@@ -222,11 +222,6 @@ import _SwiftConcurrencyShims
   @objc public func sadlImage(fromExtra extra: [Swift.AnyHashable : Any]) -> UIKit.UIImage?
   #endif
   @objc public func setCentricFocusAndExposure(arg: Swift.Bool)
-  @objc public func setExposureCompensationSequence(arg: [Foundation.NSNumber])
-  @objc public func setResultConfirmationCount(arg: Swift.Int)
-  @objc public func setResultConfirmationMinDurationMs(arg: Swift.Int)
-  @objc public func setResultConfirmationTimeoutMs(arg: Swift.Int)
-  @objc public func setResultConfirmationResetOnNewBarcodeMs(arg: Swift.Int)
   @objc public func setUPCEexpandToUPCA(arg: Swift.Bool)
   @objc public func setUPCE1expandToUPCA(arg: Swift.Bool)
   @objc public func setVideoStabilization(arg: Swift.Bool)
@@ -290,18 +285,6 @@ import _SwiftConcurrencyShims
     @objc get
   }
   @objc public var duplicatesDelayMs: Swift.Int {
-    @objc get
-  }
-  @objc public var resultConfirmationCount: Swift.Int {
-    @objc get
-  }
-  @objc public var resultConfirmationMinDurationMs: Swift.Int {
-    @objc get
-  }
-  @objc public var resultConfirmationTimeoutMs: Swift.Int {
-    @objc get
-  }
-  @objc public var resultConfirmationResetOnNewBarcodeMs: Swift.Int {
     @objc get
   }
   @objc public var isImageResultEnabled: Swift.Bool {
@@ -636,4 +619,240 @@ extension BarkoderFrameworkProxy.BarkoderProxy : BarkoderSDK.BarkoderResultDeleg
   #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func scanningFinished(_ decoderResults: [Barkoder.DecoderResult], thumbnails: [UIKit.UIImage]?, image: UIKit.UIImage?)
   #endif
+}
+@_inheritsConvenienceInitializers @objc(ScanLayoutStatePayload) public class ScanLayoutStatePayload : ObjectiveC.NSObject {
+  @objc public var acceptState: Swift.Int
+  @objc public var canReset: Swift.Bool
+  @objc public var fieldsRead: Swift.Int
+  @objc public var fieldCount: Swift.Int
+  @objc public var missing: [Swift.String]
+  @objc public var label: Barkoder.DecoderResult?
+  @objc public var labelLocation: [Foundation.NSValue]
+  @objc override dynamic public init()
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @objc(BKDCallResult) public class BKDCallResult : ObjectiveC.NSObject {
+  @objc public var result: Swift.Int
+  @objc public var error: Swift.String
+  @objc override dynamic public init()
+  @objc deinit
+}
+extension BarkoderFrameworkProxy.BarkoderProxy {
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic public var nativeBarkoderConfig: ObjectiveC.NSObject? {
+    @objc get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic public var nativeDecoderConfig: ObjectiveC.NSObject? {
+    @objc get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic public var nativeARConfig: ObjectiveC.NSObject? {
+    @objc get
+  }
+  #endif
+  @objc dynamic public var scanLayout: Swift.String {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var code128Deblur: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var frameRotation: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var qrDeblur: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var qrEffort: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var qrSmartGrid: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var datamatrixDeblur: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var datamatrixEffort: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var datamatrixSmartGrid: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var aztecDeblur: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var aztecSmartGrid: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var pdf417Deblur: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var pdf417Effort: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var ocrTextLanguages: [Swift.String] {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var decodingTimeoutMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var hasActiveMatchFilter: Swift.Bool {
+    @objc get
+  }
+  @objc dynamic public func setBarcodeTypeDecodingMethod(barcodeType: Barkoder.BarcodeType, method: Swift.Int)
+  @objc dynamic public func getBarcodeTypeDecodingMethod(barcodeType: Barkoder.BarcodeType) -> Swift.Int
+  @objc dynamic public func isBarcodeTypeLicensed(barcodeType: Barkoder.BarcodeType) -> Swift.Bool
+  @objc dynamic public func getBarcodeTypeName(barcodeType: Barkoder.BarcodeType) -> Swift.String
+  @objc dynamic public func setCustomOptionString(option: Swift.String, value: Swift.String) -> Swift.Int
+  @objc dynamic public func getCustomOptionString(option: Swift.String) -> Swift.String
+  @objc dynamic public func getCustomOption(option: Swift.String) -> Swift.Int
+  @objc dynamic public func resetScanLayout()
+  @objc dynamic public func acceptScanLayout()
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic public func configureScanLayoutButtons(visible: Swift.Bool, frame: [Foundation.NSNumber]?, resetTitle: Swift.String?, acceptTitle: Swift.String?, resetIcon: UIKit.UIImage?, acceptIcon: UIKit.UIImage?, titleColor: UIKit.UIColor?, resetColor: UIKit.UIColor?, acceptColorWaiting: UIKit.UIColor?, acceptColorRequired: UIKit.UIColor?, acceptColorComplete: UIKit.UIColor?, cornerRadius: Foundation.NSNumber?, onStateChanged: ((BarkoderFrameworkProxy.ScanLayoutStatePayload) -> Swift.Void)?)
+  #endif
+  @objc dynamic public var roiExposureMetering: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public func setExposureCompensationSequence(values: [Foundation.NSNumber])
+  @objc dynamic public var locationCornerRadius: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var showFrameCandidates: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var resultConfirmationCount: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var resultConfirmationMinDurationMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var resultConfirmationTimeoutMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var resultConfirmationResetOnNewBarcodeMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arLocationTransitionAcceleration: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arLocationTransitionDeceleration: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arUseGyroscope: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arHideOutsideScanArea: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arSkipTrackedRegions: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arSkipRefreshMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arSkipMaxResults: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arSkipMaxSpeedPercent: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arSkipLookWhileMoving: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arShowSkippedShade: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arAppearDurationMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arAppearStartPercent: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arAppearCurve: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arCornerRadius: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arRevealMaxSpeedPercent: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arGlideMaxJump: Swift.Float {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arPredictionMaxMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arDecodingTimeoutMs: Swift.Int {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arScanLayoutAutoAccept: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc dynamic public var arScanLayoutTextInside: Swift.Bool {
+    @objc get
+    @objc set
+  }
+  @objc public static func setGlobalOption(option: Swift.Int, value: Swift.Int) -> Swift.Int
+  @objc public static func getGlobalOption(option: Swift.Int) -> Swift.Int
+  @objc public static func setAutoBoostEnabled(enabled: Swift.Bool)
+  @objc public static func isAutoBoostEnabled() -> Swift.Bool
+  @objc public static func getAvailableTextLanguages() -> [Swift.String]
+  @objc public static func checkScanLayout(layout: Swift.String) -> Swift.String
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc public static func addMLModelFile(type: Swift.Int, path: Swift.String, name: Swift.String?) -> BarkoderFrameworkProxy.BKDCallResult
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc public static func addMLModelData(type: Swift.Int, data: Foundation.Data, name: Swift.String?) -> BarkoderFrameworkProxy.BKDCallResult
+  #endif
+  @objc public static func addMLModelFolder(type: Swift.Int, path: Swift.String) -> BarkoderFrameworkProxy.BKDCallResult
+  @objc public static func setMLModel(type: Swift.Int, index: Swift.Int) -> BarkoderFrameworkProxy.BKDCallResult
+  @objc public static func setMLModelByName(type: Swift.Int, name: Swift.String) -> BarkoderFrameworkProxy.BKDCallResult
+  @objc public static func getMLModelCount(type: Swift.Int) -> Swift.Int
+  @objc public static func getMLModel(type: Swift.Int) -> Swift.Int
+  @objc public static func getMLModelInfo(type: Swift.Int, index: Swift.Int) -> Swift.String
 }

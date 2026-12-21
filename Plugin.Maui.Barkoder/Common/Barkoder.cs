@@ -42,7 +42,8 @@ namespace Barkoder
             this.locationLineWidth = locationLineWidth ?? 2;
             this.roiLineColor = roiLineColor ?? 4291559705;
             this.roiLineWidth = roiLineWidth ?? 2;
-            this.roiOverlayBackgroundColor = roiOverlayBackgroundColor ?? 4291559705;
+            // The SDKs' own overlay: 40% black (it was the red of the lines)
+            this.roiOverlayBackgroundColor = roiOverlayBackgroundColor ?? 0x66000000;
             this.closeSessionOnResultEnabled = closeSessionOnResultEnabled ?? true;
             this.imageResultEnabled = imageResultEnabled ?? true;
             this.locationInImageResultEnabled = locationInImageResultEnabled ?? true;
@@ -142,6 +143,27 @@ namespace Barkoder
         [JsonProperty("general")]
         public GeneralSettings general;
 
+        // Symbologies of Android SDK 1.7.3, keyed by the SDK's type names. Left out of the JSON unless set (null by
+        // default), so the JSON of apps that don't use them stays as it was; one left out ends disabled, as any type
+        // the JSON leaves out (the SDK turns every type off before it reads the decoder section). Android, iOS and
+        // Windows.
+        [JsonProperty("rMQR", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? rmqr;
+        [JsonProperty("Han Xin", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? hanXin;
+        [JsonProperty("Mailmark", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? mailmark;
+        [JsonProperty("Canada Post", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? canadaPost;
+        [JsonProperty("CEPNet", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? cepNet;
+        [JsonProperty("UPU 4-State", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? upu4State;
+        [JsonProperty("Pharmacode", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? pharmacode;
+        [JsonProperty("Pharmacode Two-Track", NullValueHandling = NullValueHandling.Ignore)]
+        public BarcodeConfig? pharmacodeTwoTrack;
+
         public DekoderConfig(
             BarcodeConfig? aztec = null,
             BarcodeConfig? aztecCompact = null,
@@ -185,7 +207,16 @@ namespace Barkoder
             BarcodeConfig? japanesePost = null,
             BarcodeConfig? ocrText = null,
 
-            GeneralSettings? general = null)
+            GeneralSettings? general = null,
+            // after general, so calls that give general by position still compile
+            BarcodeConfig? rmqr = null,
+            BarcodeConfig? hanXin = null,
+            BarcodeConfig? mailmark = null,
+            BarcodeConfig? canadaPost = null,
+            BarcodeConfig? cepNet = null,
+            BarcodeConfig? upu4State = null,
+            BarcodeConfig? pharmacode = null,
+            BarcodeConfig? pharmacodeTwoTrack = null)
         {
             this.aztec = aztec ?? new BarcodeConfig();
             this.aztecCompact = aztecCompact ?? new BarcodeConfig();
@@ -229,6 +260,14 @@ namespace Barkoder
             this.japanesePost = japanesePost ?? new BarcodeConfig();
             this.ocrText = ocrText ?? new BarcodeConfig();
             this.general = general ?? new GeneralSettings();
+            this.rmqr = rmqr;
+            this.hanXin = hanXin;
+            this.mailmark = mailmark;
+            this.canadaPost = canadaPost;
+            this.cepNet = cepNet;
+            this.upu4State = upu4State;
+            this.pharmacode = pharmacode;
+            this.pharmacodeTwoTrack = pharmacodeTwoTrack;
         }
     }
 

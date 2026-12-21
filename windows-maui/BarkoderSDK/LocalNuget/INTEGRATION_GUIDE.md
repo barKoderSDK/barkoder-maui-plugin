@@ -19,7 +19,11 @@ BarkoderNET.nupkg
 │       └── libiconv.dll
 ```
 
-The OCR variant (`BarkoderNET.OCR.nupkg`) additionally includes `onnxruntime.dll` and OCR model files.
+The OCR variant (`BarkoderNET.OCR.nupkg`, the one `windows-maui/BarkoderSDK` uses) has the same files with OCR built in.
+Since 2.0.35 it has no `onnxruntime.dll` and no separate model files.
+
+The native DLLs need the Microsoft Visual C++ 2015-2022 runtime (`VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`,
+`MSVCP140.dll`), x64 or ARM64 to match the app.
 
 ## Step 1 — Add the NuGet Package (Windows Only)
 
@@ -27,7 +31,7 @@ In your MAUI `.csproj`, add a conditional reference so it only applies to Window
 
 ```xml
 <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-    <PackageReference Include="BarkoderNET" Version="1.7.0" />
+    <PackageReference Include="BarkoderNET" Version="2.0.37.165" />
 </ItemGroup>
 ```
 
@@ -35,10 +39,10 @@ If you received `.nupkg` files instead of a NuGet feed, create a local source:
 
 ```bash
 # Put the .nupkg file in a folder, e.g. C:\LocalNuGet\
-nuget add BarkoderNET.1.7.0.nupkg -source C:\LocalNuGet
+nuget add BarkoderNET.2.0.37.165.nupkg -source C:\LocalNuGet
 
 # Then in your nuget.config or csproj:
-dotnet add package BarkoderNET --version 1.7.0 --source C:\LocalNuGet
+dotnet add package BarkoderNET --version 2.0.37.165 --source C:\LocalNuGet
 ```
 
 Or add a `nuget.config` at the solution root:
@@ -304,13 +308,13 @@ config.OCRText.Enabled = true;
 config.SetCustomOption("enable_ocr_functionality", 1);
 ```
 
-OCR model files are automatically copied to the output directory by the NuGet package.
+There are no OCR model files to deploy: since 2.0.35 the native engine carries them.
 
 ## Troubleshooting
 
 | Problem | Solution |
 |---------|----------|
-| `DllNotFoundException` | Ensure `BarkoderWrapper.dll`, `Barkoder.dll`, `libiconv.dll` are in the output folder. Check your RuntimeIdentifier matches (win-x64 or win-arm64). |
+| `DllNotFoundException` | Ensure `BarkoderWrapper.dll`, `Barkoder.dll`, `libiconv.dll` are in the output folder. Check your RuntimeIdentifier matches (win-x64 or win-arm64). Install the Visual C++ 2015-2022 runtime if `VCRUNTIME140_1.dll` or `MSVCP140.dll` is missing. |
 | License error but results are masked | SDK works in demo mode without a valid license — results have masked characters. Contact barKoder for a license key. |
 | No results returned | Check `DecodingSpeed` (try `Slow`), verify the decoder type is enabled, ensure image has sufficient resolution. |
 | `ObjectDisposedException` | You're accessing a `Config` or `BaseResult` after calling `Dispose()`. |

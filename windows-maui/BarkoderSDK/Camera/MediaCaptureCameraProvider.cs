@@ -6,7 +6,10 @@ using Windows.Graphics.Imaging;
 using Windows.Media.Capture;
 using Windows.Media.Capture.Frames;
 using Windows.Media.MediaProperties;
+using Windows.Media.Devices;
 using Barkoder.Windows.Models;
+using WinRect = Windows.Foundation.Rect;
+using DevicePanel = Windows.Devices.Enumeration.Panel;
 
 namespace Barkoder.Windows.Camera;
 
@@ -17,8 +20,21 @@ public class MediaCaptureCameraProvider : ICameraProvider
     private bool _isInitialized;
     private string? _selectedDeviceId;
 
+    // The camera opened last time, opened again on a switch: its resolution and the side of the device it faces
+    private BarkoderResolution _resolution = BarkoderResolution.HD;
+    private BarkoderCameraPosition _position = BarkoderCameraPosition.Back;
+
     private int _frameCount;
     private DateTime _lastFpsTime = DateTime.UtcNow;
+
+    // Auto exposure metered on a region of the frame (BarkoderView.ROIExposureMetering): fractions of the frame
+    private (float Left, float Top, float Width, float Height)? _exposureRegion;
+    private bool _exposureRegionApplied;
+
+    // Exposure compensation cycle (BarkoderView.SetExposureCompensationSequence): one value, in EV, per second
+    private float[]? _exposureSequence;
+    private Timer? _exposureTimer;
+    private int _exposureIndex;
 
     public bool IsInitialized => _isInitialized;
     public double CurrentFps { get; private set; }
@@ -67,10 +83,22 @@ public class MediaCaptureCameraProvider : ICameraProvider
         _selectedDeviceId = deviceId;
     }
 
+    /// <summary>
+    /// The side of the device the camera faces (BarkoderConfig.CameraPosition), used when no camera was chosen by ID.
+    /// A camera without a side (a USB webcam) is used when the device has none on that side.
+    /// </summary>
+    public BarkoderCameraPosition Position
+    {
+        get => _position;
+        set => _position = value;
+    }
+
     public async Task InitializeAsync(BarkoderResolution resolution)
     {
         if (_isInitialized)
             await CleanupAsync();
+
+        _resolution = resolution;
 
         MediaFrameSourceGroup? sourceGroup = null;
 
@@ -90,7 +118,7 @@ public class MediaCaptureCameraProvider : ICameraProvider
         }
         else
         {
-            sourceGroup = await FindSourceGroupAsync();
+            sourceGroup = await FindSourceGroupAsync(_position);
         }
 
         if (sourceGroup == null)
@@ -109,6 +137,114 @@ public class MediaCaptureCameraProvider : ICameraProvider
         await ApplyResolutionAsync(resolution);
 
         _isInitialized = true;
+
+        // Exposure settings made before the camera opened
+        _exposureRegionApplied = false;
+        await ApplyExposureRegionAsync();
+        RestartExposureCycle();
+    }
+
+    /// <summary>
+    /// Meter auto exposure only on this region of the frame (left, top, width, height as fractions 0..1), or on the
+    /// whole picture (null, the camera's own metering). Kept for when the camera opens again. Cameras whose driver
+    /// has no exposure regions of interest keep their own metering.
+    /// </summary>
+    public async Task SetExposureRegionAsync((float Left, float Top, float Width, float Height)? region)
+    {
+        _exposureRegion = region;
+        await ApplyExposureRegionAsync();
+    }
+
+    private async Task ApplyExposureRegionAsync()
+    {
+        var roiControl = _mediaCapture?.VideoDeviceController?.RegionsOfInterestControl;
+        if (roiControl == null || !roiControl.AutoExposureSupported || roiControl.MaxRegions == 0)
+            return;
+
+        try
+        {
+            if (_exposureRegion is { } r)
+            {
+                var region = new RegionOfInterest
+                {
+                    AutoExposureEnabled = true,
+                    AutoFocusEnabled = false,
+                    AutoWhiteBalanceEnabled = false,
+                    BoundsNormalized = true,
+                    Bounds = new WinRect(r.Left, r.Top, r.Width, r.Height),
+                    Type = RegionOfInterestType.Unknown,
+                    Weight = 100
+                };
+                // Not locked: continuous auto exposure goes on, metering this region (as on Android)
+                await roiControl.SetRegionsAsync(new[] { region }, false);
+                _exposureRegionApplied = true;
+            }
+            else if (_exposureRegionApplied)
+            {
+                await roiControl.ClearRegionsAsync();
+                _exposureRegionApplied = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Barkoder] Exposure region not applied: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Cycle the camera's exposure compensation through these values, in EV, one per second; null or empty stops
+    /// the cycle and puts the compensation back to 0. Cameras without exposure compensation ignore it.
+    /// </summary>
+    public void SetExposureCompensationSequence(float[]? exposureValuesEV)
+    {
+        _exposureSequence = exposureValuesEV is { Length: > 0 } ? (float[])exposureValuesEV.Clone() : null;
+        _exposureIndex = 0;
+        RestartExposureCycle();
+    }
+
+    private void RestartExposureCycle()
+    {
+        _exposureTimer?.Dispose();
+        _exposureTimer = null;
+
+        var control = _mediaCapture?.VideoDeviceController?.ExposureCompensationControl;
+        if (control == null || !control.Supported)
+            return;
+
+        if (_exposureSequence == null)
+        {
+            SetExposureCompensation(control, 0f);
+            return;
+        }
+
+        _exposureTimer = new Timer(_ => StepExposureCycle(), null, 0, 1000);
+    }
+
+    private void StepExposureCycle()
+    {
+        var sequence = _exposureSequence;
+        var control = _mediaCapture?.VideoDeviceController?.ExposureCompensationControl;
+        if (sequence == null || control == null || !control.Supported)
+            return;
+
+        var ev = sequence[_exposureIndex % sequence.Length];
+        _exposureIndex = (_exposureIndex + 1) % sequence.Length;
+        SetExposureCompensation(control, ev);
+    }
+
+    private static void SetExposureCompensation(ExposureCompensationControl control, float ev)
+    {
+        try
+        {
+            var value = Math.Clamp(ev, control.Min, control.Max);
+            if (control.Step > 0)
+                value = Math.Clamp(MathF.Round(value / control.Step) * control.Step, control.Min, control.Max);
+            _ = control.SetValueAsync(value).AsTask();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Barkoder] Exposure compensation not applied: {ex.Message}");
+        }
     }
 
     public async Task StartFrameDeliveryAsync(Action<byte[], int, int> frameCallback)
@@ -217,6 +353,8 @@ public class MediaCaptureCameraProvider : ICameraProvider
 
     public async Task CleanupAsync()
     {
+        _exposureTimer?.Dispose();
+        _exposureTimer = null;
         await StopFrameDeliveryAsync();
         if (_mediaCapture != null)
         {
@@ -228,10 +366,17 @@ public class MediaCaptureCameraProvider : ICameraProvider
 
     public async Task SetCameraAsync(BarkoderCameraPosition position)
     {
+        _position = position;
+        // A camera on that side replaces one chosen by ID; with none there (a PC's webcam faces no side) it stays
+        if (_selectedDeviceId != null && await FindSourceGroupAsync(position, sideOnly: true) != null)
+            _selectedDeviceId = null;
+
+        // As on Android, another camera starts without the exposure cycle
+        _exposureSequence = null;
         var wasInitialized = _isInitialized;
         await CleanupAsync();
         if (wasInitialized)
-            await InitializeAsync(BarkoderResolution.HD);
+            await InitializeAsync(_resolution);
     }
 
     public void SetZoomFactor(float zoomFactor)
@@ -250,6 +395,13 @@ public class MediaCaptureCameraProvider : ICameraProvider
         return 1.0f;
     }
 
+    public float GetZoomFactor()
+    {
+        if (_mediaCapture?.VideoDeviceController?.ZoomControl?.Supported == true)
+            return _mediaCapture.VideoDeviceController.ZoomControl.Value;
+        return 1.0f;
+    }
+
     public bool IsFlashAvailable()
         => _mediaCapture?.VideoDeviceController?.TorchControl?.Supported == true;
 
@@ -265,9 +417,25 @@ public class MediaCaptureCameraProvider : ICameraProvider
 
     // --- Helpers ---
 
-    private static async Task<MediaFrameSourceGroup?> FindSourceGroupAsync()
+    private static async Task<MediaFrameSourceGroup?> FindSourceGroupAsync(BarkoderCameraPosition position, bool sideOnly = false)
     {
         var groups = await MediaFrameSourceGroup.FindAllAsync();
+        // A color camera on that side of the device (tablets, laptops with a rear camera)
+        var panel = position == BarkoderCameraPosition.Front ? DevicePanel.Front : DevicePanel.Back;
+        foreach (var group in groups)
+        {
+            foreach (var info in group.SourceInfos)
+            {
+                if (info.SourceKind == MediaFrameSourceKind.Color &&
+                    info.DeviceInformation?.EnclosureLocation?.Panel == panel)
+                {
+                    return group;
+                }
+            }
+        }
+        if (sideOnly)
+            return null;
+
         // Prefer a group with a Color video source
         foreach (var group in groups)
         {
