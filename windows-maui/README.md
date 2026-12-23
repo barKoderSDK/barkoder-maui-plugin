@@ -27,7 +27,7 @@ windows-maui/
 
 ## Running the sample
 
-Put your Barkoder licence key in `BKDSampleMAUI/license.key` (one line). git ignores that file, so the key stays on your machine. Without it the sample runs unlicensed.
+Put your barKoder license key in `BKDSampleMAUI/license.key` (one line). git ignores that file, so the key stays on your machine. Without it the sample runs unlicensed.
 
 ## Quick Start
 
